@@ -22,6 +22,7 @@ import com.google.firebase.database.DatabaseReference;
 import com.arnoldarnesto.hearth.methods.HearthDB;
 import com.google.firebase.database.ValueEventListener;
 import com.arnoldarnesto.hearth.methods.MyMethods;
+import com.arnoldarnesto.hearth.objects.FamilyMember;
 import com.arnoldarnesto.hearth.R;
 
 import java.util.ArrayList;
@@ -31,7 +32,7 @@ public class CreateFamilyActivity extends AppCompatActivity {
     // Start of variable initialization
     private final FirebaseAuth firebaseAuth = FirebaseAuth.getInstance();
     private final HearthDB hearthDB = HearthDB.getInstance();
-    DatabaseReference familyReference, currentUserReference, newFamilyReference, membersReference, leaderboardsReference;
+    DatabaseReference familyReference, currentUserReference;
     String currentUserID = firebaseAuth.getCurrentUser().getUid();
 
     private TextInputEditText textInputEditTextHearthFamilyName;
@@ -124,36 +125,18 @@ public class CreateFamilyActivity extends AppCompatActivity {
                         String cap = s.substring(0, 1).toUpperCase() + s.substring(1);
                         nameStringBuilder.append(cap).append(" ");
                     }
-                    // add family code to current user
-                    hearthDB.user(currentUserID).child("familycode").setValue(code);
+                    String familyPhotoUrl = "https://4.bp.blogspot.com/-Xd7h725VGgk/U9zsrHl7QxI/AAAAAAAAkeg/c3ecwYFH3Qs/s1600/hoka_05_question.png";
+                    String adminPhotoUrl = "https://2.bp.blogspot.com/-ZwYKR5Zu28s/U6Qo2qAjsqI/AAAAAAAAhkM/HkbDZEJwvPs/s400/omocha_robot.png";
 
-                    // create new family branch
-                    newFamilyReference = hearthDB.family(code);
-                    newFamilyReference.child("familycode").setValue(code);
-                    newFamilyReference.child("familyname").setValue(nameStringBuilder.toString().trim());
-                    String photoUrl = "https://4.bp.blogspot.com/-Xd7h725VGgk/U9zsrHl7QxI/AAAAAAAAkeg/c3ecwYFH3Qs/s1600/hoka_05_question.png";
-                    newFamilyReference.child("photourl").setValue(photoUrl);
-
-                    // create new leaderboards branch
-                    leaderboardsReference = hearthDB.leaderboard(code);
-                    leaderboardsReference.child("familyname").setValue(nameStringBuilder.toString().trim());
-                    leaderboardsReference.child("score").setValue(0);
-                    leaderboardsReference.child("score").setValue(0);
-                    leaderboardsReference.child("photourl").setValue(photoUrl);
-
-                    // create new members branch
-                    membersReference = hearthDB.familyMembers(code).child(currentUserID);
-                    membersReference.child("uid").setValue(currentUserID);
-                    membersReference.child("role").setValue("Admin");
-                    membersReference.child("photourl").setValue("https://2.bp.blogspot.com/-ZwYKR5Zu28s/U6Qo2qAjsqI/AAAAAAAAhkM/HkbDZEJwvPs/s400/omocha_robot.png");
-                    // get firstname and familyname, append, then set to fullname
+                    // get firstname and familyname for the admin's fullname, then create the family
                     hearthDB.user(currentUserID).addListenerForSingleValueEvent(new ValueEventListener() {
                         @Override
                         public void onDataChange(@NonNull DataSnapshot snapshot) {
                             String currentUserFirstName = snapshot.child("firstname").getValue().toString().trim();
                             String currentUserFamilyName = snapshot.child("familyname").getValue().toString().trim();
 
-                            membersReference.child("fullname").setValue(currentUserFirstName + " " + currentUserFamilyName);
+                            FamilyMember admin = new FamilyMember(currentUserFirstName + " " + currentUserFamilyName, "Admin", currentUserID, adminPhotoUrl);
+                            hearthDB.createFamily(code, nameStringBuilder.toString().trim(), familyPhotoUrl, admin);
 
                             // Start - Proceed to missions page
                             Toast.makeText(CreateFamilyActivity.this, "Creating new family...", Toast.LENGTH_SHORT).show();
