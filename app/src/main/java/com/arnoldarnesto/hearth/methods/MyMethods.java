@@ -14,7 +14,6 @@ import android.text.TextUtils;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageView;
-import android.widget.Toast;
 
 import com.google.android.material.badge.BadgeDrawable;
 import com.google.android.material.badge.BadgeUtils;
@@ -26,6 +25,10 @@ import com.arnoldarnesto.hearth.alarm.OrderCompletedNotifications;
 import com.arnoldarnesto.hearth.alarm.OrderNotifications;
 import com.squareup.picasso.Picasso;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashSet;
@@ -189,34 +192,20 @@ public class MyMethods {
             return String.format("%02d", hour) + ":" + String.format("%02d", minute) + " " + period;
         }
 
-        public static String toDate(Context context, long millis){
+        public static String toDate(long millis){
             // return time in day format (today, yesterday, 2 days ago)
-            String output;
+            ZoneId zone = ZoneId.systemDefault();
+            LocalDate missionDate = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate();
+            long daysAgo = ChronoUnit.DAYS.between(missionDate, LocalDate.now(zone));
 
-            // get system time
-            Calendar systemCalendar = Calendar.getInstance();
-            systemCalendar.setTimeInMillis(System.currentTimeMillis());
-            long systemHour = systemCalendar.get(Calendar.DAY_OF_YEAR);
-
-            // get mission time
-            Calendar missionCalendar = Calendar.getInstance();
-            missionCalendar.setTimeInMillis(millis);
-            long missionHour = missionCalendar.get(Calendar.DAY_OF_YEAR);
-
-            long dateDifference = systemHour - missionHour;
-            Toast.makeText(context, "system: "+systemHour + " mission: "+missionHour +" diff: "+dateDifference, Toast.LENGTH_SHORT).show();
-
-            switch ((int) dateDifference) {
-                case 0: output = "Today";
-                    break;
-                case 1: output = "Yesterday";
-                    break;
-                default:
-                    output = dateDifference + " days ago";
-                    break;
+            // a log can be slightly in the future if another device's clock is ahead
+            if (daysAgo <= 0) {
+                return "Today";
             }
-
-            return output;
+            if (daysAgo == 1) {
+                return "Yesterday";
+            }
+            return daysAgo + " days ago";
         }
     }
 

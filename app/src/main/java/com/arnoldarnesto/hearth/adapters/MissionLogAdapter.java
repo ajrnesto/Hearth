@@ -45,7 +45,7 @@ public class MissionLogAdapter extends RecyclerView.Adapter<MissionLogAdapter.mi
     public void onBindViewHolder(@NonNull missionLogViewHolder holder, int position) {
         MissionLog missionLog = missionLogArrayList.get(position);
 
-        holder.tvTimestamp.setText(MyMethods.Time.toDate(context, missionLog.getTimestamp()) + " at " + MyMethods.Time.toClock(missionLog.getTimestamp()));
+        holder.tvTimestamp.setText(MyMethods.Time.toDate(missionLog.getTimestamp()) + " at " + MyMethods.Time.toClock(missionLog.getTimestamp()));
         loadUserData(missionLog, holder.imgProfilePicture, holder.tvUserName);
         holder.tvMissionTitle.setText(missionLog.getMissionTitle());
     }
