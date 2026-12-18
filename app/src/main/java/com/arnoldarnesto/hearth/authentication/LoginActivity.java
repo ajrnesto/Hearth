@@ -275,8 +275,7 @@ public class LoginActivity extends AppCompatActivity {
 
                                                             // Start main activity
                                                             Toast.makeText(getApplicationContext(), "Signed in as "+MyMethods.Cache.getString(getApplicationContext(), "email"), Toast.LENGTH_SHORT).show();
-                                                            startActivity(new Intent(LoginActivity.this, MissionsActivity.class));
-                                                            finish();
+                                                            leaveLogin(MissionsActivity.class);
                                                         }
 
                                                         @Override
@@ -320,8 +319,7 @@ public class LoginActivity extends AppCompatActivity {
                             if (requestExists){
                                 MyMethods.Cache.setString(getApplicationContext(), "familycode", snapshot.getValue().toString());
 
-                                startActivity(new Intent(LoginActivity.this, RequestJoinActivity.class));
-                                finish();
+                                leaveLogin(RequestJoinActivity.class);
                             }
                             else {
                                 startActivity(new Intent(LoginActivity.this, CreateOrJoinActivity.class));
@@ -343,6 +341,13 @@ public class LoginActivity extends AppCompatActivity {
             @Override
             public void onCancelled(@NonNull DatabaseError error) {}
         });
+    }
+
+    private void leaveLogin(Class<?> destination) {
+        // also close the sign up and create or join screens, so that Back does not return to them
+        Intent intent = new Intent(LoginActivity.this, destination);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
     }
 
     private void checkDate() {
