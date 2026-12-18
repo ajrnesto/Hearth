@@ -1,19 +1,27 @@
 package com.arnoldarnesto.hearth.activities;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.AlarmManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.media.MediaPlayer;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -78,6 +86,13 @@ public class MissionsActivity extends AppCompatActivity implements MissionAdapte
 
     private PendingIntent pendingIntent;
 
+    private final ActivityResultLauncher<String> notificationPermission =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
+                if (isGranted) {
+                    askForExactAlarms();
+                }
+            });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -85,6 +100,7 @@ public class MissionsActivity extends AppCompatActivity implements MissionAdapte
 
         createNotification();
         initializeValues();
+        askForNotifications();
         topActionBarHandler();
         checkboxCompletedMissionsHandler();
         btnMissionLogsHandler();
@@ -115,6 +131,35 @@ public class MissionsActivity extends AppCompatActivity implements MissionAdapte
             NotificationManager notificationManager = getSystemService(NotificationManager.class);
             notificationManager.createNotificationChannel(notificationChannel);
         }
+    }
+
+    // Android 13+ blocks notifications until the user allows them
+    private void askForNotifications() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        else {
+            askForExactAlarms();
+        }
+    }
+
+    // Android 14+ turns exact alarms off by default, so mission alarms could go off late. Only ask once.
+    private void askForExactAlarms() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+                || getSystemService(AlarmManager.class).canScheduleExactAlarms()
+                || MyMethods.Cache.getInt(getApplicationContext(), "asked_exact_alarms") == 1) {
+            return;
+        }
+        MyMethods.Cache.setInt(getApplicationContext(), "asked_exact_alarms", 1);
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Get mission alarms on time")
+                .setMessage("Allow Hearth to set alarms, or your mission alarms may go off late.")
+                .setPositiveButton("Open settings", (dialogInterface, i) ->
+                        startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName()))))
+                .setNegativeButton("Not now", null)
+                .show();
     }
 
     private void initializeValues() {
