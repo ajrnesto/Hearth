@@ -18,7 +18,11 @@ import com.google.firebase.database.DatabaseReference;
 import com.arnoldarnesto.hearth.methods.HearthDB;
 import com.arnoldarnesto.hearth.R;
 import com.arnoldarnesto.hearth.methods.MyMethods;
+import com.arnoldarnesto.hearth.objects.ShopItem;
 import com.makeramen.roundedimageview.RoundedImageView;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class ManageShopActivity extends AppCompatActivity {
 
@@ -181,14 +185,14 @@ public class ManageShopActivity extends AppCompatActivity {
 
         // get family new item reference
         newItemReference = hearthDB.familyItems(familyCode).child(itemUid);
-        // insert values using retrieved family code
-        newItemReference.child("uid").setValue(itemUid);
-        newItemReference.child("name").setValue(itemName);
-        newItemReference.child("price").setValue(itemPrice);
+        String imageLink = null;
         int has_image = MyMethods.Cache.getInt(getApplicationContext(), itemUid+"has_image");
         if (has_image == 1){
-            newItemReference.child("imagelink").setValue(MyMethods.Cache.getString(getApplicationContext(), itemUid+"image_link"));
+            imageLink = MyMethods.Cache.getString(getApplicationContext(), itemUid+"image_link");
         }
+
+        // save the item in one go, so that other members never receive half of it
+        newItemReference.setValue(new ShopItem(itemName, itemPrice, itemUid, imageLink));
         finish();
     }
 
@@ -201,13 +205,14 @@ public class ManageShopActivity extends AppCompatActivity {
 
         // get family shop reference
         itemReference = hearthDB.familyItems(familyCode).child(itemUid);
-        // insert values using retrieved family code
-        itemReference.child("name").setValue(itemName);
-        itemReference.child("price").setValue(itemPrice);
+        Map<String, Object> changes = new HashMap<>();
+        changes.put("name", itemName);
+        changes.put("price", itemPrice);
         int has_image = MyMethods.Cache.getInt(getApplicationContext(), itemUid+"has_image");
         if (has_image == 1){
-            itemReference.child("imagelink").setValue(MyMethods.Cache.getString(getApplicationContext(), itemUid+"image_link"));
+            changes.put("imagelink", MyMethods.Cache.getString(getApplicationContext(), itemUid+"image_link"));
         }
+        itemReference.updateChildren(changes);
         finish();
     }
 

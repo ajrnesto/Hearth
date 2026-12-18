@@ -35,6 +35,8 @@ import com.arnoldarnesto.hearth.objects.ShopItem;
 import com.makeramen.roundedimageview.RoundedImageView;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 public class ShopActivity extends AppCompatActivity implements ShopItemAdapter.OnShopItemListener {
 
@@ -323,21 +325,18 @@ public class ShopActivity extends AppCompatActivity implements ShopItemAdapter.O
 
             // then send an order
             orderRef = hearthDB.familyOrders(familyCode).push();
-            // get order id
-            String orderUid = orderRef.getKey();
-            orderRef.child("uid").setValue(orderUid);
-
-            // full name
             String firstname = MyMethods.Cache.getString(getApplicationContext(), "firstname");
             String familyname = MyMethods.Cache.getString(getApplicationContext(), "familyname");
-            orderRef.child("buyername").setValue(firstname + " " + familyname);
-            orderRef.child("buyeruid").setValue(currentUserID);
-            // date
-            orderRef.child("date").setValue(ServerValue.TIMESTAMP);
-            // item image
-            orderRef.child("imagelink").setValue(imageLink);
-            // item name
-            orderRef.child("itemname").setValue(itemName);
+
+            // save the order in one go, so that admins never receive half of it
+            Map<String, Object> order = new HashMap<>();
+            order.put("uid", orderRef.getKey());
+            order.put("buyername", firstname + " " + familyname);
+            order.put("buyeruid", currentUserID);
+            order.put("date", ServerValue.TIMESTAMP);
+            order.put("imagelink", imageLink);
+            order.put("itemname", itemName);
+            orderRef.setValue(order);
         }
     }
 

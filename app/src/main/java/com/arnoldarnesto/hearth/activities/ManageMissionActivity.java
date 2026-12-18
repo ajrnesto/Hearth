@@ -27,9 +27,12 @@ import com.arnoldarnesto.hearth.methods.HearthDB;
 import com.arnoldarnesto.hearth.R;
 import com.arnoldarnesto.hearth.alarm.MissionAlarmReceiver;
 import com.arnoldarnesto.hearth.methods.MyMethods;
+import com.arnoldarnesto.hearth.objects.Mission;
 import com.makeramen.roundedimageview.RoundedImageView;
 
 import java.util.Calendar;
+import java.util.HashMap;
+import java.util.Map;
 
 public class ManageMissionActivity extends AppCompatActivity {
 
@@ -304,18 +307,14 @@ public class ManageMissionActivity extends AppCompatActivity {
         // get new mission referencec
         newMissionReference = hearthDB.familyMissions(familycode).child(missionUid);
 
-        // insert values using retrieved family code
-        newMissionReference.child("uid").setValue(missionUid);
-        newMissionReference.child("title").setValue(missionTitle);
-        newMissionReference.child("description").setValue(missionDescription);
-        newMissionReference.child("reward").setValue(missionReward);
-        newMissionReference.child("alarm").setValue(missionAlarm);
-        newMissionReference.child("alarmmilitary").setValue(missionAlarmMilitary);
-
+        String imageLink = null;
         int has_image = MyMethods.Cache.getInt(getApplicationContext(), missionUid+"has_image");
         if (has_image == 1){
-            newMissionReference.child("imagelink").setValue(MyMethods.Cache.getString(getApplicationContext(), missionUid+"image_link"));
+            imageLink = MyMethods.Cache.getString(getApplicationContext(), missionUid+"image_link");
         }
+
+        // save the mission in one go, so that other members never receive half of it
+        newMissionReference.setValue(new Mission(missionTitle, missionDescription, missionUid, missionReward, imageLink, missionAlarm, missionAlarmMilitary));
         finish();
     }
 
@@ -328,15 +327,17 @@ public class ManageMissionActivity extends AppCompatActivity {
 
         // update mission
         missionReference = hearthDB.familyMissions(familycode).child(missionUid);
-        missionReference.child("title").setValue(missionTitle);
-        missionReference.child("description").setValue(missionDescription);
-        missionReference.child("reward").setValue(roundedToHudredths);
-        missionReference.child("alarm").setValue(missionAlarm);
-        missionReference.child("alarmmilitary").setValue(missionAlarmMilitary);
+        Map<String, Object> changes = new HashMap<>();
+        changes.put("title", missionTitle);
+        changes.put("description", missionDescription);
+        changes.put("reward", roundedToHudredths);
+        changes.put("alarm", missionAlarm);
+        changes.put("alarmmilitary", missionAlarmMilitary);
         int has_image = MyMethods.Cache.getInt(getApplicationContext(), missionUid+"has_image");
         if (has_image == 1){
-            missionReference.child("imagelink").setValue(MyMethods.Cache.getString(getApplicationContext(), missionUid+"image_link"));
+            changes.put("imagelink", MyMethods.Cache.getString(getApplicationContext(), missionUid+"image_link"));
         }
+        missionReference.updateChildren(changes);
         finish();
     }
 
