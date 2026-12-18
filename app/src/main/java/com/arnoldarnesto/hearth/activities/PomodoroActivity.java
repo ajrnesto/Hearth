@@ -40,6 +40,10 @@ import java.util.concurrent.TimeUnit;
 
 public class PomodoroActivity extends AppCompatActivity {
 
+    private static final long FOCUS_MILLIS = TimeUnit.MINUTES.toMillis(20);
+    private static final long SHORT_BREAK_MILLIS = TimeUnit.MINUTES.toMillis(5);
+    private static final long LONG_BREAK_MILLIS = TimeUnit.MINUTES.toMillis(15);
+
     HearthDB hearthDB = HearthDB.getInstance();
     DatabaseReference leaderboardReference, missionsDoneReference, newMissionLogRef;
 
@@ -144,8 +148,9 @@ public class PomodoroActivity extends AppCompatActivity {
     private void startPomoTimer() {
         materialButtonStart.setVisibility(View.INVISIBLE);
         materialButtonPause.setVisibility(View.VISIBLE);
-        // 20 mm = 1200000 ms
-        countDownTimer = new CountDownTimer(10000, 100){ // 10 000 = 10 secs
+        // the countdown stalls while the phone sleeps, so keep the screen on while it runs
+        textViewTimer.setKeepScreenOn(true);
+        countDownTimer = new CountDownTimer(FOCUS_MILLIS, 100){
 
             @Override
             public void onTick(long l) {
@@ -155,7 +160,7 @@ public class PomodoroActivity extends AppCompatActivity {
                         TimeUnit.MINUTES.toSeconds(TimeUnit.MILLISECONDS.toMinutes(l))));
 
                 pomoTimerPausePosition = l;
-                double progress = (Double.valueOf(String.valueOf(l)) / 10000)*5000;
+                double progress = (Double.valueOf(String.valueOf(l)) / FOCUS_MILLIS)*5000;
                 progressBarTimer.setProgress((int) progress);
             }
 
@@ -167,6 +172,7 @@ public class PomodoroActivity extends AppCompatActivity {
 
     private void pausePomoTimer(){
         countDownTimer.cancel();
+        textViewTimer.setKeepScreenOn(false);
         materialButtonResume.setVisibility(View.VISIBLE);
         materialButtonPause.setVisibility(View.INVISIBLE);
     }
@@ -174,7 +180,7 @@ public class PomodoroActivity extends AppCompatActivity {
     private void resumePomoTimer(long timerPosition) {
         materialButtonResume.setVisibility(View.INVISIBLE);
         materialButtonPause.setVisibility(View.VISIBLE);
-        // 20 mm = 1200000 ms
+        textViewTimer.setKeepScreenOn(true);
         countDownTimer = new CountDownTimer(timerPosition, 100){
 
             @Override
@@ -185,7 +191,7 @@ public class PomodoroActivity extends AppCompatActivity {
                                 TimeUnit.MINUTES.toSeconds(TimeUnit.MILLISECONDS.toMinutes(l))));
 
                 pomoTimerPausePosition = l;
-                double progress = (Double.valueOf(String.valueOf(l)) / 10000 )*5000;
+                double progress = (Double.valueOf(String.valueOf(l)) / FOCUS_MILLIS)*5000;
                 progressBarTimer.setProgress((int) progress);
             }
 
@@ -252,58 +258,21 @@ public class PomodoroActivity extends AppCompatActivity {
 
     private void startBreakTimer() {
         materialButtonStart.setVisibility(View.INVISIBLE);
-        materialButtonPause.setVisibility(View.VISIBLE);
-        // 20 mm = 1200000 ms
-        countDownTimer = new CountDownTimer(5000, 100){
-
-            @Override
-            public void onTick(long l) {
-                textViewTimer.setText(String.format("%02d:%02d",
-                        TimeUnit.MILLISECONDS.toMinutes(l),
-                        TimeUnit.MILLISECONDS.toSeconds(l) -
-                                TimeUnit.MINUTES.toSeconds(TimeUnit.MILLISECONDS.toMinutes(l))));
-
-                pomoTimerPausePosition = l;
-                double progress = (Double.valueOf(String.valueOf(l)) / 5000)*5000;
-                progressBarTimer.setProgress((int) progress);
-            }
-
-            @Override
-            public void onFinish() {
-                alertBreakFinish();
-            }
-        }.start();
+        resumeBreakTimer(SHORT_BREAK_MILLIS);
     }
 
     private void startLongBreakTimer() {
         materialButtonStart.setVisibility(View.INVISIBLE);
-        materialButtonPause.setVisibility(View.VISIBLE);
-        // 20 mm = 1200000 ms
-        countDownTimer = new CountDownTimer(5000, 100){
-
-            @Override
-            public void onTick(long l) {
-                textViewTimer.setText(String.format("%02d:%02d",
-                        TimeUnit.MILLISECONDS.toMinutes(l),
-                        TimeUnit.MILLISECONDS.toSeconds(l) -
-                                TimeUnit.MINUTES.toSeconds(TimeUnit.MILLISECONDS.toMinutes(l))));
-
-                pomoTimerPausePosition = l;
-                double progress = (Double.valueOf(String.valueOf(l)) / 5000)*5000;
-                progressBarTimer.setProgress((int) progress);
-            }
-
-            @Override
-            public void onFinish() {
-                alertLongBreakFinish();
-            }
-        }.start();
+        resumeBreakTimer(LONG_BREAK_MILLIS);
     }
 
     private void resumeBreakTimer(long timerPosition) {
+        boolean isLongBreak = pomoProgress == 7;
+        long breakMillis = isLongBreak ? LONG_BREAK_MILLIS : SHORT_BREAK_MILLIS;
+
         materialButtonResume.setVisibility(View.INVISIBLE);
         materialButtonPause.setVisibility(View.VISIBLE);
-        // 20 mm = 1200000 ms
+        textViewTimer.setKeepScreenOn(true);
         countDownTimer = new CountDownTimer(timerPosition, 100){
 
             @Override
@@ -314,13 +283,18 @@ public class PomodoroActivity extends AppCompatActivity {
                                 TimeUnit.MINUTES.toSeconds(TimeUnit.MILLISECONDS.toMinutes(l))));
 
                 pomoTimerPausePosition = l;
-                double progress = (Double.valueOf(String.valueOf(l)) / 5000)*5000;
+                double progress = (Double.valueOf(String.valueOf(l)) / breakMillis)*5000;
                 progressBarTimer.setProgress((int) progress);
             }
 
             @Override
             public void onFinish() {
-                alertBreakFinish();
+                if (isLongBreak){
+                    alertLongBreakFinish();
+                }
+                else {
+                    alertBreakFinish();
+                }
             }
         }.start();
     }
