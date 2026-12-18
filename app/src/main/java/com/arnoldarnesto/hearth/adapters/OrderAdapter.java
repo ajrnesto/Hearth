@@ -44,6 +44,8 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.orderViewHol
         Order order = orderArrayList.get(position);
         holder.buyername.setText(order.getBuyername());
         holder.itemname.setText(order.getItemname());
+        // rows are reused, so hide a button left open for the previous order
+        holder.finish.setVisibility(View.GONE);
 
         Date date = new Date(order.getDate());
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat("MMM dd, yyyy");
