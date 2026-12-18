@@ -4,6 +4,7 @@ plugins {
 }
 
 android {
+    namespace 'com.hearth'
     compileSdk 31
 
     defaultConfig {
