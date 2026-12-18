@@ -34,6 +34,8 @@ import com.google.firebase.database.Transaction;
 import com.arnoldarnesto.hearth.R;
 import com.arnoldarnesto.hearth.methods.MyMethods;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 public class PomodoroActivity extends AppCompatActivity {
@@ -532,9 +534,12 @@ public class PomodoroActivity extends AppCompatActivity {
         // log completed mission
         String missionTitle = getIntent().getStringExtra("mission_title");
         newMissionLogRef = hearthDB.familyMissionLogs(familycode).push();
-        newMissionLogRef.child("memberUid").setValue(currentUserId);
-        newMissionLogRef.child("missionTitle").setValue(missionTitle);
-        newMissionLogRef.child("timestamp").setValue(ServerValue.TIMESTAMP);
+        // save the log in one go, so that other members never receive half of it
+        Map<String, Object> missionLog = new HashMap<>();
+        missionLog.put("memberUid", currentUserId);
+        missionLog.put("missionTitle", missionTitle);
+        missionLog.put("timestamp", ServerValue.TIMESTAMP);
+        newMissionLogRef.setValue(missionLog);
 
         if (updatedLvl > currentLvl){
             Intent lvlupIntent = new Intent(PomodoroActivity.this, MissionsActivity.class);

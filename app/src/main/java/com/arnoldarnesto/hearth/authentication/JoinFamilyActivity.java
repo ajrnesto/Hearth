@@ -20,6 +20,7 @@ import com.arnoldarnesto.hearth.methods.HearthDB;
 import com.google.firebase.database.ValueEventListener;
 import com.arnoldarnesto.hearth.R;
 import com.arnoldarnesto.hearth.methods.MyMethods;
+import com.arnoldarnesto.hearth.objects.JoinRequest;
 
 public class JoinFamilyActivity extends AppCompatActivity {
 
@@ -119,9 +120,8 @@ public class JoinFamilyActivity extends AppCompatActivity {
                         String fullname = firstname + " " + familyname;
 
                         familyJoinRequestRef = hearthDB.familyJoinRequests(familyCode).child(currentUserUID);
-                        familyJoinRequestRef.child("fullname").setValue(fullname);
-                        familyJoinRequestRef.child("photourl").setValue(photourl);
-                        familyJoinRequestRef.child("uid").setValue(currentUserUID);
+                        // send the request in one go, so that admins never receive half of it
+                        familyJoinRequestRef.setValue(new JoinRequest(currentUserUID, fullname, photourl));
 
                         Toast.makeText(JoinFamilyActivity.this, "Sending join request...", Toast.LENGTH_SHORT).show();
                         startActivity(new Intent(JoinFamilyActivity.this, LoginActivity.class));
