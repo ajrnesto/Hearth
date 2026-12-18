@@ -26,6 +26,8 @@ import com.arnoldarnesto.hearth.objects.Chat;
 import com.arnoldarnesto.hearth.objects.CompletedMission;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 public class ChatActivity extends AppCompatActivity implements ChatAdapter.OnChatListener {
 
@@ -117,17 +119,18 @@ public class ChatActivity extends AppCompatActivity implements ChatAdapter.OnCha
         String message = etChat.getText().toString().trim();
 
         if (!TextUtils.isEmpty(message)){
-            familyChatRef = hearthDB.familyChat(familycode).push();
-            String messageUid = familyChatRef.getKey();
-            familyChatRef.child("uid").setValue(messageUid);
-            familyChatRef.child("authorUid").setValue(authorUid);
-            familyChatRef.child("message").setValue(message);
-            familyChatRef.child("timestamp").setValue(System.currentTimeMillis());
+            long timestamp = System.currentTimeMillis();
 
+            // each message is written in one go, so that other members never receive half of it
+            familyChatRef = hearthDB.familyChat(familycode).push();
+            familyChatRef.setValue(new Chat(familyChatRef.getKey(), message, authorUid, timestamp));
+
+            Map<String, Object> lastMessage = new HashMap<>();
+            lastMessage.put("authorUid", authorUid);
+            lastMessage.put("message", message);
+            lastMessage.put("timestamp", timestamp);
             lastMessageRef = hearthDB.familyLastMessage(familycode);
-            lastMessageRef.child("authorUid").setValue(authorUid);
-            lastMessageRef.child("message").setValue(message);
-            lastMessageRef.child("timestamp").setValue(System.currentTimeMillis());
+            lastMessageRef.setValue(lastMessage);
 
             etChat.getText().clear();
         }

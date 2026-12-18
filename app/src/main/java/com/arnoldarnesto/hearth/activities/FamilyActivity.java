@@ -491,12 +491,9 @@ public class FamilyActivity extends AppCompatActivity implements FamilyMemberAda
 
         // update requester's family code
         hearthDB.user(requesterUid).child("familycode").setValue(familyCode);
-        // updatet family members list
+        // add the member in one go, so that an open members list never receives half of it
         newMemberRef = hearthDB.familyMembers(familyCode).child(requesterUid);
-        newMemberRef.child("uid").setValue(requesterUid);
-        newMemberRef.child("fullname").setValue(requesterFullname);
-        newMemberRef.child("photourl").setValue(requesterPhotourl);
-        newMemberRef.child("role").setValue("Member");
+        newMemberRef.setValue(new FamilyMember(requesterFullname, "Member", requesterUid, requesterPhotourl));
 
         // remove the pending request
         hearthDB.userJoinRequest(requesterUid).removeValue();
