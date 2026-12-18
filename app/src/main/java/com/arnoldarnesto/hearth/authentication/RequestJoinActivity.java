@@ -79,7 +79,7 @@ public class RequestJoinActivity extends AppCompatActivity {
 
     private void displayFamilyInfo() {
         familyCode = MyMethods.Cache.getString(getApplicationContext(), "familycode");
-        familyRef = hearthDB.getReference("family_"+familyCode);
+        familyRef = hearthDB.family(familyCode);
         familyRef.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -121,10 +121,10 @@ public class RequestJoinActivity extends AppCompatActivity {
         cancelDialog.setTitle("Cancel Join Request?");
         cancelDialog.setMessage("Did you want to cancel your join request to "+tvFamilyName.getText().toString()+"?");
         cancelDialog.setNegativeButton("Cancel Request", (dialogInterface, i) -> {
-            userRequestRef = hearthDB.getReference("user_"+currentUserUid+"_joinrequest");
+            userRequestRef = hearthDB.userJoinRequest(currentUserUid);
             userRequestRef.removeValue();
 
-            familyRequestRef = hearthDB.getReference("family_"+familyCode+"_joinrequests").child("user_"+currentUserUid);
+            familyRequestRef = hearthDB.familyJoinRequests(familyCode).child(currentUserUid);
             familyRequestRef.removeValue();
 
             Intent loginIntent = new Intent(RequestJoinActivity.this, LoginActivity.class);
@@ -138,12 +138,12 @@ public class RequestJoinActivity extends AppCompatActivity {
     }
 
     private void responseListener() {
-        familyJoinRequestsRef = hearthDB.getReference("family_"+familyCode+"_joinrequests").child("user_"+currentUserUid);
+        familyJoinRequestsRef = hearthDB.familyJoinRequests(familyCode).child(currentUserUid);
         familyJoinRequestsListener = familyJoinRequestsRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 if (!snapshot.exists()) {
-                    hearthDB.getReference("user_"+currentUserUid).child("familycode").addListenerForSingleValueEvent(new ValueEventListener() {
+                    hearthDB.user(currentUserUid).child("familycode").addListenerForSingleValueEvent(new ValueEventListener() {
                         @Override
                         public void onDataChange(@NonNull DataSnapshot snapshot) {
                             if (snapshot.exists()) {

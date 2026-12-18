@@ -53,7 +53,7 @@ public class MissionLogAdapter extends RecyclerView.Adapter<MissionLogAdapter.mi
     private void loadUserData(MissionLog missionLog, RoundedImageView imgProfilePicture, TextView tvUserName) {
         String userUid = missionLog.getMemberUid();
 
-        userRef = hearthDB.getReference("user_"+userUid);
+        userRef = hearthDB.user(userUid);
         userRef.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {

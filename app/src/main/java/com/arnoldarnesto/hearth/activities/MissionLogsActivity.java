@@ -58,7 +58,6 @@ public class MissionLogsActivity extends AppCompatActivity implements MissionLog
 
     private void initializeVars() {
         btnBack = findViewById(R.id.btnBack);
-        missionLogsRef = hearthDB.getReference();
         context = this;
         familyCode = MyMethods.Cache.getString(getApplicationContext(), "familycode");
     }
@@ -75,7 +74,7 @@ public class MissionLogsActivity extends AppCompatActivity implements MissionLog
         missionLogAdapter = new MissionLogAdapter(context, missionLogArrayList, onMissionLogListener);
         rvMissionLogs.setAdapter(missionLogAdapter);
 
-        missionLogsRef = hearthDB.getReference("family_"+familyCode+"_missionlogs");
+        missionLogsRef = hearthDB.familyMissionLogs(familyCode);
         missionLogsListener = missionLogsRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {

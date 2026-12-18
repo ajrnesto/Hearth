@@ -57,7 +57,7 @@ public class FamilyMemberAdapter extends RecyclerView.Adapter<FamilyMemberAdapte
         String photourl = familyMember.getPhotourl();
         String uid = familyMember.getUid();
 
-        memberScoreRef = hearthDB.getReference("user_"+uid+"_xp");
+        memberScoreRef = hearthDB.userXp(uid);
         memberScoreRef.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -185,10 +185,10 @@ public class FamilyMemberAdapter extends RecyclerView.Adapter<FamilyMemberAdapte
                                 String selectedUser_uid = familyMemberArrayList.get(getAbsoluteAdapterPosition()).getUid();
 
                                 if (selectedUser_role.equals("Member")){
-                                    hearthDB.getReference("family_"+familyCode+"_members").child("user_"+selectedUser_uid).child("role").setValue("Admin");
+                                    hearthDB.familyMembers(familyCode).child(selectedUser_uid).child("role").setValue("Admin");
                                 }
                                 else if (selectedUser_role.equals("Admin")){
-                                    hearthDB.getReference("family_"+familyCode+"_members").child("user_"+selectedUser_uid).child("role").setValue("Member");
+                                    hearthDB.familyMembers(familyCode).child(selectedUser_uid).child("role").setValue("Member");
                                 }
                                 familyMemberArrayList.clear();
                             }
@@ -201,12 +201,12 @@ public class FamilyMemberAdapter extends RecyclerView.Adapter<FamilyMemberAdapte
                                     "They will lose access to this family and have their xp and gold reset.");
                             kickDialog.setPositiveButton("Kick", (dialogInterface, i) -> {
                                 String familyCode = MyMethods.Cache.getString(itemView.getContext(), "familycode");
-                                hearthDB.getReference("family_"+familyCode+"_members").child("user_"+familyMemberUid).removeValue();
-                                hearthDB.getReference("user_"+familyMemberUid).child("familycode").removeValue();
-                                hearthDB.getReference("user_"+familyMemberUid+"_gold").setValue(0);
-                                hearthDB.getReference("user_"+familyMemberUid+"_xp").setValue(0);
-                                hearthDB.getReference("user_"+familyMemberUid+"_alarms").removeValue();
-                                hearthDB.getReference("user_"+familyMemberUid+"_missions_completed").removeValue();
+                                hearthDB.familyMembers(familyCode).child(familyMemberUid).removeValue();
+                                hearthDB.user(familyMemberUid).child("familycode").removeValue();
+                                hearthDB.userGold(familyMemberUid).setValue(0);
+                                hearthDB.userXp(familyMemberUid).setValue(0);
+                                hearthDB.userAlarms(familyMemberUid).removeValue();
+                                hearthDB.userMissionsCompleted(familyMemberUid).removeValue();
                             });
                             kickDialog.setNeutralButton("Cancel", (dialogInterface, i) -> {
                             });

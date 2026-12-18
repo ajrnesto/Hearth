@@ -180,7 +180,7 @@ public class ManageShopActivity extends AppCompatActivity {
         familyCode = MyMethods.Cache.getString(getApplicationContext(), "familycode");
 
         // get family new item reference
-        newItemReference = hearthDB.getReference("family_"+familyCode+"_items").child(itemUid);
+        newItemReference = hearthDB.familyItems(familyCode).child(itemUid);
         // insert values using retrieved family code
         newItemReference.child("uid").setValue(itemUid);
         newItemReference.child("name").setValue(itemName);
@@ -200,7 +200,7 @@ public class ManageShopActivity extends AppCompatActivity {
         familyCode = MyMethods.Cache.getString(getApplicationContext(), "familycode");
 
         // get family shop reference
-        itemReference = hearthDB.getReference("family_"+familyCode+"_items").child(itemUid);
+        itemReference = hearthDB.familyItems(familyCode).child(itemUid);
         // insert values using retrieved family code
         itemReference.child("name").setValue(itemName);
         itemReference.child("price").setValue(itemPrice);
@@ -216,7 +216,7 @@ public class ManageShopActivity extends AppCompatActivity {
         String familycode = MyMethods.Cache.getString(getApplicationContext(), "familycode");
 
         // add new mission
-        itemReference = hearthDB.getReference("family_"+familycode+"_items").child(itemUid);
+        itemReference = hearthDB.familyItems(familycode).child(itemUid);
         itemReference.removeValue();
         Toast.makeText(getApplicationContext(), "Successfully deleted item", Toast.LENGTH_SHORT).show();
 
@@ -228,7 +228,7 @@ public class ManageShopActivity extends AppCompatActivity {
         String familycode = MyMethods.Cache.getString(getApplicationContext(), "familycode");
 
         // add new mission
-        hearthDB.getReference("family_"+familycode+"_items_temp").child(itemUid).removeValue();
+        hearthDB.familyItemsTemp(familycode).child(itemUid).removeValue();
 
         finish();
     }

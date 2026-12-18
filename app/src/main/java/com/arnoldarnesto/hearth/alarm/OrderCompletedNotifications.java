@@ -49,6 +49,6 @@ public class OrderCompletedNotifications extends android.content.BroadcastReceiv
         notificationManagerCompat.notify(orderCompletedId++, notificationBuilder.build());
         MyMethods.Cache.setInt(context, "orderId", orderCompletedId);
 
-        HearthDB.getInstance().getReference("user_"+MyMethods.Cache.getString(context, "uid")+"_completed_orders").child(orderUid).removeValue();
+        HearthDB.getInstance().userCompletedOrders(MyMethods.Cache.getString(context, "uid")).child(orderUid).removeValue();
     }
 }

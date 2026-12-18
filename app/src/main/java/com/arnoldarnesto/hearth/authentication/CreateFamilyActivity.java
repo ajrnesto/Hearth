@@ -60,7 +60,7 @@ public class CreateFamilyActivity extends AppCompatActivity {
 
             // check if code is unique
             String code = textViewFamilyCode.getText().toString();
-            familyReference = hearthDB.getReference("family_"+code);
+            familyReference = hearthDB.family(code);
             familyReference.addListenerForSingleValueEvent(new ValueEventListener() {
                 @Override
                 public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -80,7 +80,7 @@ public class CreateFamilyActivity extends AppCompatActivity {
         // End of code generation
 
         // Start - Get user's family name
-        currentUserReference = hearthDB.getReference("user_"+currentUserID).child("familyname");
+        currentUserReference = hearthDB.user(currentUserID).child("familyname");
         currentUserReference.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -125,29 +125,29 @@ public class CreateFamilyActivity extends AppCompatActivity {
                         nameStringBuilder.append(cap).append(" ");
                     }
                     // add family code to current user
-                    hearthDB.getReference("user_"+currentUserID).child("familycode").setValue(code);
+                    hearthDB.user(currentUserID).child("familycode").setValue(code);
 
                     // create new family branch
-                    newFamilyReference = hearthDB.getReference("family_"+code);
+                    newFamilyReference = hearthDB.family(code);
                     newFamilyReference.child("familycode").setValue(code);
                     newFamilyReference.child("familyname").setValue(nameStringBuilder.toString().trim());
                     String photoUrl = "https://4.bp.blogspot.com/-Xd7h725VGgk/U9zsrHl7QxI/AAAAAAAAkeg/c3ecwYFH3Qs/s1600/hoka_05_question.png";
                     newFamilyReference.child("photourl").setValue(photoUrl);
 
                     // create new leaderboards branch
-                    leaderboardsReference = hearthDB.getReference("leaderboards/family_"+code);
+                    leaderboardsReference = hearthDB.leaderboard(code);
                     leaderboardsReference.child("familyname").setValue(nameStringBuilder.toString().trim());
                     leaderboardsReference.child("score").setValue(0);
                     leaderboardsReference.child("score").setValue(0);
                     leaderboardsReference.child("photourl").setValue(photoUrl);
 
                     // create new members branch
-                    membersReference = hearthDB.getReference("family_"+code+"_members/user_"+currentUserID);
+                    membersReference = hearthDB.familyMembers(code).child(currentUserID);
                     membersReference.child("uid").setValue(currentUserID);
                     membersReference.child("role").setValue("Admin");
                     membersReference.child("photourl").setValue("https://2.bp.blogspot.com/-ZwYKR5Zu28s/U6Qo2qAjsqI/AAAAAAAAhkM/HkbDZEJwvPs/s400/omocha_robot.png");
                     // get firstname and familyname, append, then set to fullname
-                    hearthDB.getReference("user_"+currentUserID).addListenerForSingleValueEvent(new ValueEventListener() {
+                    hearthDB.user(currentUserID).addListenerForSingleValueEvent(new ValueEventListener() {
                         @Override
                         public void onDataChange(@NonNull DataSnapshot snapshot) {
                             String currentUserFirstName = snapshot.child("firstname").getValue().toString().trim();

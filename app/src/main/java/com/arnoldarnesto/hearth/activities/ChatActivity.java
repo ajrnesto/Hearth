@@ -93,7 +93,7 @@ public class ChatActivity extends AppCompatActivity implements ChatAdapter.OnCha
         chatAdapter = new ChatAdapter(context, chatArrayList, onChatListener, authorUid);
         rvChat.setAdapter(chatAdapter);
 
-        chatReference = hearthDB.getReference("family_"+familycode+"_chat");
+        chatReference = hearthDB.familyChat(familycode);
 
         chatRefListener = chatReference.limitToLast(50).addValueEventListener(new ValueEventListener() { // use retrieved familycode value to reference menu
             @Override
@@ -117,14 +117,14 @@ public class ChatActivity extends AppCompatActivity implements ChatAdapter.OnCha
         String message = etChat.getText().toString().trim();
 
         if (!TextUtils.isEmpty(message)){
-            familyChatRef = hearthDB.getReference("family_"+familycode+"_chat").push();
+            familyChatRef = hearthDB.familyChat(familycode).push();
             String messageUid = familyChatRef.getKey();
             familyChatRef.child("uid").setValue(messageUid);
             familyChatRef.child("authorUid").setValue(authorUid);
             familyChatRef.child("message").setValue(message);
             familyChatRef.child("timestamp").setValue(System.currentTimeMillis());
 
-            lastMessageRef = hearthDB.getReference("family_"+familycode+"_chat_lastmessage");
+            lastMessageRef = hearthDB.familyLastMessage(familycode);
             lastMessageRef.child("authorUid").setValue(authorUid);
             lastMessageRef.child("message").setValue(message);
             lastMessageRef.child("timestamp").setValue(System.currentTimeMillis());
@@ -134,7 +134,7 @@ public class ChatActivity extends AppCompatActivity implements ChatAdapter.OnCha
     }
 
     private void completedOrdersListener() {
-        completedOrderRef = hearthDB.getReference("user_"+MyMethods.Cache.getString(context, "uid")+"_completed_orders");
+        completedOrderRef = hearthDB.userCompletedOrders(MyMethods.Cache.getString(context, "uid"));
         completedOrderListener = completedOrderRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -148,7 +148,7 @@ public class ChatActivity extends AppCompatActivity implements ChatAdapter.OnCha
 
                     // push notification
                     MyMethods.Notifications.orderCompleted(context, adminName, itemName, uid);
-                    // hearthDB.getReference("user_"+MyMethods.Cache.getString(context, "uid")+"_completed_orders").child(uid).removeValue();
+                    // hearthDB.userCompletedOrders(MyMethods.Cache.getString(context, "uid")).child(uid).removeValue();
                 }
             }
 

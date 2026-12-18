@@ -1,0 +1,198 @@
+{
+  "rules": {
+    "apps": {
+      "hearth": {
+        // Paths are built in HearthDB.java, keep both in sync.
+        // No .read/.write here: access granted on a parent cannot be revoked by its children.
+        // familyMembers is the source of truth for membership and roles. A user's own familycode grants nothing.
+
+        "families": {
+          "$code": {
+            // Readable by code so that a user can look up the family they want to join.
+            ".read": "auth != null",
+            // Admins, or anyone while the family is still being created and has no members.
+            ".write": "auth != null && newData.exists() && (!root.child('apps/hearth/familyMembers').child($code).exists() || root.child('apps/hearth/familyMembers').child($code).child(auth.uid).child('role').val() === 'Admin')",
+            ".validate": "$code.matches(/^[A-Za-z0-9]+$/)"
+          }
+        },
+
+        "familyMembers": {
+          "$code": {
+            ".read": "auth != null && data.child(auth.uid).exists()",
+            "$uid": {
+              ".read": "auth != null && $uid === auth.uid",
+              // Admins can edit members, and add users who asked to join.
+              // The creator of a family can add themselves as its first member.
+              ".write": "auth != null && ((data.parent().child(auth.uid).child('role').val() === 'Admin' && (data.exists() || root.child('apps/hearth/familyJoinRequests').child($code).child($uid).exists())) || ($uid === auth.uid && newData.exists() && (!data.parent().exists() || (data.exists() && !data.child('role').exists() && !root.child('apps/hearth/familyJoinRequests').child($code).child($uid).exists()))))",
+              "role": {
+                ".validate": "newData.val() === 'Admin' || newData.val() === 'Member'"
+              },
+              "photourl": {
+                // Members can change their own photo, but not their role.
+                ".write": "auth != null && $uid === auth.uid && data.parent().child('role').exists() && newData.isString()"
+              }
+            }
+          }
+        },
+
+        "familyJoinRequests": {
+          "$code": {
+            ".read": "auth != null && root.child('apps/hearth/familyMembers').child($code).child(auth.uid).exists()",
+            "$uid": {
+              ".read": "auth != null && $uid === auth.uid",
+              ".write": "auth != null && ($uid === auth.uid || root.child('apps/hearth/familyMembers').child($code).child(auth.uid).child('role').val() === 'Admin')"
+            }
+          }
+        },
+
+        "familyMissions": {
+          "$code": {
+            ".indexOn": ["alarmmilitary"],
+            ".read": "auth != null && root.child('apps/hearth/familyMembers').child($code).child(auth.uid).exists()",
+            ".write": "auth != null && root.child('apps/hearth/familyMembers').child($code).child(auth.uid).child('role').val() === 'Admin'"
+          }
+        },
+
+        "familyMissionsTemp": {
+          "$code": {
+            ".write": "auth != null && root.child('apps/hearth/familyMembers').child($code).child(auth.uid).child('role').val() === 'Admin'"
+          }
+        },
+
+        "familyItems": {
+          "$code": {
+            ".read": "auth != null && root.child('apps/hearth/familyMembers').child($code).child(auth.uid).exists()",
+            ".write": "auth != null && root.child('apps/hearth/familyMembers').child($code).child(auth.uid).child('role').val() === 'Admin'"
+          }
+        },
+
+        "familyItemsTemp": {
+          "$code": {
+            ".write": "auth != null && root.child('apps/hearth/familyMembers').child($code).child(auth.uid).child('role').val() === 'Admin'"
+          }
+        },
+
+        "familyMissionLogs": {
+          "$code": {
+            ".read": "auth != null && root.child('apps/hearth/familyMembers').child($code).child(auth.uid).exists()",
+            "$logId": {
+              ".write": "auth != null && newData.exists() && root.child('apps/hearth/familyMembers').child($code).child(auth.uid).child('role').exists() && (!data.child('memberUid').exists() || data.child('memberUid').val() === auth.uid)",
+              "memberUid": {
+                ".validate": "newData.val() === auth.uid"
+              }
+            }
+          }
+        },
+
+        "familyOrders": {
+          "$code": {
+            ".read": "auth != null && root.child('apps/hearth/familyMembers').child($code).child(auth.uid).exists()",
+            ".write": "auth != null && root.child('apps/hearth/familyMembers').child($code).child(auth.uid).child('role').val() === 'Admin'",
+            "$orderId": {
+              ".write": "auth != null && newData.exists() && root.child('apps/hearth/familyMembers').child($code).child(auth.uid).child('role').exists() && (!data.child('buyeruid').exists() || data.child('buyeruid').val() === auth.uid)",
+              "buyeruid": {
+                ".validate": "newData.val() === auth.uid"
+              }
+            }
+          }
+        },
+
+        "familyChat": {
+          "$code": {
+            ".read": "auth != null && root.child('apps/hearth/familyMembers').child($code).child(auth.uid).exists()",
+            "$messageId": {
+              ".write": "auth != null && newData.exists() && root.child('apps/hearth/familyMembers').child($code).child(auth.uid).child('role').exists() && (!data.child('authorUid').exists() || data.child('authorUid').val() === auth.uid)",
+              "authorUid": {
+                ".validate": "newData.val() === auth.uid"
+              }
+            }
+          }
+        },
+
+        "familyLastMessage": {
+          "$code": {
+            ".read": "auth != null && root.child('apps/hearth/familyMembers').child($code).child(auth.uid).exists()",
+            ".write": "auth != null && newData.exists() && root.child('apps/hearth/familyMembers').child($code).child(auth.uid).child('role').exists()",
+            "authorUid": {
+              ".validate": "newData.val() === auth.uid"
+            }
+          }
+        },
+
+        "leaderboards": {
+          ".read": "auth != null",
+          ".indexOn": ["score"],
+          "$code": {
+            // Admins, or anyone while the family is still being created and has no members.
+            ".write": "auth != null && newData.exists() && (!root.child('apps/hearth/familyMembers').child($code).exists() || root.child('apps/hearth/familyMembers').child($code).child(auth.uid).child('role').val() === 'Admin')",
+            "score": {
+              ".write": "auth != null && newData.exists() && root.child('apps/hearth/familyMembers').child($code).child(auth.uid).child('role').exists()",
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            }
+          }
+        },
+
+        "users": {
+          "$uid": {
+            // Readable by uid so that mission logs can still name members who were kicked.
+            ".read": "auth != null",
+            ".write": "auth != null && $uid === auth.uid",
+            "familycode": {
+              // Admins set this when accepting a join request, and remove it when kicking a member.
+              ".write": "auth != null && ((!data.exists() && newData.isString() && root.child('apps/hearth/familyJoinRequests').child(newData.val()).child($uid).exists() && root.child('apps/hearth/familyMembers').child(newData.val()).child(auth.uid).child('role').val() === 'Admin') || (data.exists() && !newData.exists() && root.child('apps/hearth/familyMembers').child(data.val()).child(auth.uid).child('role').val() === 'Admin'))",
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]+$/)"
+            }
+          }
+        },
+
+        "userGold": {
+          "$uid": {
+            ".read": "auth != null && $uid === auth.uid",
+            // Kicking a member resets their gold after their familycode was removed.
+            ".write": "auth != null && ($uid === auth.uid || (newData.val() === 0 && !root.child('apps/hearth/users').child($uid).child('familycode').exists()))",
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          }
+        },
+
+        "userXp": {
+          "$uid": {
+            // Shown to the rest of the family in the member list.
+            ".read": "auth != null && ($uid === auth.uid || (root.child('apps/hearth/users').child($uid).child('familycode').exists() && root.child('apps/hearth/familyMembers').child(root.child('apps/hearth/users').child($uid).child('familycode').val()).child(auth.uid).exists()))",
+            ".write": "auth != null && ($uid === auth.uid || (newData.val() === 0 && !root.child('apps/hearth/users').child($uid).child('familycode').exists()))",
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          }
+        },
+
+        "userAlarms": {
+          "$uid": {
+            ".read": "auth != null && $uid === auth.uid",
+            ".write": "auth != null && ($uid === auth.uid || (!newData.exists() && !root.child('apps/hearth/users').child($uid).child('familycode').exists()))"
+          }
+        },
+
+        "userMissionsCompleted": {
+          "$uid": {
+            ".read": "auth != null && $uid === auth.uid",
+            ".write": "auth != null && ($uid === auth.uid || (!newData.exists() && !root.child('apps/hearth/users').child($uid).child('familycode').exists()))"
+          }
+        },
+
+        "userCompletedOrders": {
+          "$uid": {
+            ".read": "auth != null && $uid === auth.uid",
+            ".write": "auth != null && ($uid === auth.uid || (root.child('apps/hearth/users').child($uid).child('familycode').exists() && root.child('apps/hearth/familyMembers').child(root.child('apps/hearth/users').child($uid).child('familycode').val()).child(auth.uid).child('role').val() === 'Admin'))"
+          }
+        },
+
+        "userJoinRequests": {
+          "$uid": {
+            ".read": "auth != null && $uid === auth.uid",
+            // Admins clear the request when they accept or deny it.
+            ".write": "auth != null && ($uid === auth.uid || (data.exists() && !newData.exists() && root.child('apps/hearth/familyMembers').child(data.val()).child(auth.uid).child('role').val() === 'Admin'))",
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]+$/)"
+          }
+        }
+      }
+    }
+  }
+}

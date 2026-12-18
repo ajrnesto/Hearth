@@ -167,13 +167,13 @@ public class SignUpActivity extends AppCompatActivity {
                             String currentUserID = Objects.requireNonNull(firebaseAuth.getCurrentUser()).getUid();
 
                             // build new user
-                            newUserReference = hearthDB.getReference("user_"+currentUserID);
+                            newUserReference = hearthDB.user(currentUserID);
                             newUserReference.child("uid").setValue(currentUserID);
                             newUserReference.child("firstname").setValue(firstnameStringBuilder.toString().trim());
                             newUserReference.child("familyname").setValue(familynameStringBuilder.toString().trim());
                             newUserReference.child("photourl").setValue("https://2.bp.blogspot.com/-ZwYKR5Zu28s/U6Qo2qAjsqI/AAAAAAAAhkM/HkbDZEJwvPs/s400/omocha_robot.png");
-                            hearthDB.getReference("user_"+currentUserID+"_gold").setValue(0);
-                            hearthDB.getReference("user_"+currentUserID+"_xp").setValue(0);
+                            hearthDB.userGold(currentUserID).setValue(0);
+                            hearthDB.userXp(currentUserID).setValue(0);
 
                             // proceed to create or join family page
                             startActivity(new Intent(new Intent(SignUpActivity.this, CreateOrJoinActivity.class)));

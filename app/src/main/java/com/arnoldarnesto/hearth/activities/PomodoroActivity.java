@@ -486,7 +486,7 @@ public class PomodoroActivity extends AppCompatActivity {
         Double gold = MyMethods.Cache.getDouble(getApplicationContext(), "gold");
         Double updatedBalance = gold + reward;
         MyMethods.Cache.setDouble(getApplicationContext(), "gold", updatedBalance);
-        hearthDB.getReference("user_"+MyMethods.Cache.getString(getApplicationContext(), "uid")+"_gold").setValue(updatedBalance);
+        hearthDB.userGold(MyMethods.Cache.getString(getApplicationContext(), "uid")).setValue(updatedBalance);
 
         // calculate xp earned
         int xp = MyMethods.Cache.getInt(getApplicationContext(), "xp");
@@ -499,13 +499,13 @@ public class PomodoroActivity extends AppCompatActivity {
         int currentLvl = xp / 100;
         int updatedLvl = updatedXp / 100;
 
-        hearthDB.getReference("user_"+MyMethods.Cache.getString(getApplicationContext(), "uid")+"_xp").setValue(updatedXp);
+        hearthDB.userXp(MyMethods.Cache.getString(getApplicationContext(), "uid")).setValue(updatedXp);
         MyMethods.Cache.setInt(getApplicationContext(), "xp", updatedXp);
 
         Toast.makeText(getApplicationContext(), "+"+reward+" Gold", Toast.LENGTH_SHORT).show();
         Toast.makeText(getApplicationContext(), "+"+earnedXp+" Experience", Toast.LENGTH_SHORT).show();
 
-        leaderboardReference = hearthDB.getReference("leaderboards/family_"+familycode);
+        leaderboardReference = hearthDB.leaderboard(familycode);
         leaderboardReference.child("score").runTransaction(new Transaction.Handler() {
             @NonNull
             @Override
@@ -527,11 +527,11 @@ public class PomodoroActivity extends AppCompatActivity {
         });
 
         // hide current completed mission
-        hearthDB.getReference("user_"+currentUserId+"_missions_completed").push().setValue(missionUid);
+        hearthDB.userMissionsCompleted(currentUserId).push().setValue(missionUid);
 
         // log completed mission
         String missionTitle = getIntent().getStringExtra("mission_title");
-        newMissionLogRef = hearthDB.getReference("family_"+familycode+"_missionlogs").push();
+        newMissionLogRef = hearthDB.familyMissionLogs(familycode).push();
         newMissionLogRef.child("memberUid").setValue(currentUserId);
         newMissionLogRef.child("missionTitle").setValue(missionTitle);
         newMissionLogRef.child("timestamp").setValue(ServerValue.TIMESTAMP);

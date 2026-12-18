@@ -176,7 +176,7 @@ public class MissionsActivity extends AppCompatActivity implements MissionAdapte
             // start - add mission efab handler
             extendedFloatingActionButtonAddMission.setOnClickListener(view -> {
                 // get temporary mission reference and get firebase-generated uid
-                tempMissionReference = hearthDB.getReference("family_"+familycode+"_missions_temp").push();
+                tempMissionReference = hearthDB.familyMissionsTemp(familycode).push();
                 String missionUid = tempMissionReference.getKey();
                 tempMissionReference.child("uid").setValue(missionUid);
 
@@ -241,7 +241,7 @@ public class MissionsActivity extends AppCompatActivity implements MissionAdapte
         recyclerViewMissionsList.setLayoutManager(new LinearLayoutManager(context));
 
         missionsCompletedArrayList = new ArrayList<>();
-        missionsCompletedReference = hearthDB.getReference("user_"+currentUserID+"_missions_completed");
+        missionsCompletedReference = hearthDB.userMissionsCompleted(currentUserID);
         missionsCompletedListener = missionsCompletedReference.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -255,7 +255,7 @@ public class MissionsActivity extends AppCompatActivity implements MissionAdapte
                 recyclerViewMissionsList.setAdapter(missionAdapter);
 
                 // finally, display all missions
-                missionsReference = hearthDB.getReference("family_"+familycode+"_missions");
+                missionsReference = hearthDB.familyMissions(familycode);
 
                 missionsListener = missionsReference.orderByChild("alarmmilitary").addValueEventListener(new ValueEventListener() { // use retrieved familycode value to reference menu
                     @Override
@@ -276,7 +276,7 @@ public class MissionsActivity extends AppCompatActivity implements MissionAdapte
                         recyclerViewProgress.hide();
 
                         myAlarms = new ArrayList<>();
-                        myAlarmsReference = hearthDB.getReference("user_"+currentUserID+"_alarms");
+                        myAlarmsReference = hearthDB.userAlarms(currentUserID);
                         myAlarmsReference.addListenerForSingleValueEvent(new ValueEventListener() {
                             @Override
                             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -344,7 +344,7 @@ public class MissionsActivity extends AppCompatActivity implements MissionAdapte
         orderArrayList = new ArrayList<>();
 
         // now fill badge with the real-time number of orders
-        ordersReference = hearthDB.getReference("family_"+familycode+"_orders");
+        ordersReference = hearthDB.familyOrders(familycode);
         ordersListener = ordersReference.addValueEventListener(new ValueEventListener() {
             @SuppressLint("UnsafeOptInUsageError")
             @Override
@@ -465,7 +465,7 @@ public class MissionsActivity extends AppCompatActivity implements MissionAdapte
     }
 
     private void onKickedListener() {
-        hearthDB.getReference("user_"+currentUserID).child("familycode").addValueEventListener(new ValueEventListener() {
+        hearthDB.user(currentUserID).child("familycode").addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 if (!snapshot.exists()) {
@@ -499,7 +499,7 @@ public class MissionsActivity extends AppCompatActivity implements MissionAdapte
     }
 
     private void chatListener() {
-        lastMessageRef = hearthDB.getReference("family_"+familycode+"_chat_lastmessage");
+        lastMessageRef = hearthDB.familyLastMessage(familycode);
         lastMessageListener = lastMessageRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -520,7 +520,7 @@ public class MissionsActivity extends AppCompatActivity implements MissionAdapte
                     return;
                 }
 
-                hearthDB.getReference("user_"+authorUid).addListenerForSingleValueEvent(new ValueEventListener() {
+                hearthDB.user(authorUid).addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         String photoUrl = snapshot.child("photourl").getValue().toString();
@@ -546,7 +546,7 @@ public class MissionsActivity extends AppCompatActivity implements MissionAdapte
     }
 
     private void completedOrdersListener() {
-        completedOrderRef = hearthDB.getReference("user_"+MyMethods.Cache.getString(context, "uid")+"_completed_orders");
+        completedOrderRef = hearthDB.userCompletedOrders(MyMethods.Cache.getString(context, "uid"));
         completedOrderListener = completedOrderRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -560,7 +560,7 @@ public class MissionsActivity extends AppCompatActivity implements MissionAdapte
 
                     // push notification
                     MyMethods.Notifications.orderCompleted(context, adminName, itemName, uid);
-                    // hearthDB.getReference("user_"+MyMethods.Cache.getString(context, "uid")+"_completed_orders").child(uid).removeValue();
+                    // hearthDB.userCompletedOrders(MyMethods.Cache.getString(context, "uid")).child(uid).removeValue();
                 }
             }
 

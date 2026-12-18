@@ -85,7 +85,7 @@ public class EditProfileActivity extends AppCompatActivity implements ProfilePic
             selectedImage = MyMethods.Cache.getString(getApplicationContext(), "photourl");
         }
 
-        userRef = hearthDB.getReference("user_"+currentUserId);
+        userRef = hearthDB.user(currentUserId);
         userRef.child("firstname").setValue(firstName);
         MyMethods.Cache.setString(getApplicationContext(), "firstname", firstName);
         userRef.child("familyname").setValue(familyName);
@@ -93,8 +93,8 @@ public class EditProfileActivity extends AppCompatActivity implements ProfilePic
         userRef.child("photourl").setValue(selectedImage);
         MyMethods.Cache.setString(getApplicationContext(), "photourl", selectedImage);
 
-        hearthDB.getReference("family_"+familyCode+"_members")
-                .child("user_"+currentUserId)
+        hearthDB.familyMembers(familyCode)
+                .child(currentUserId)
                 .child("photourl")
                 .setValue(selectedImage);
 

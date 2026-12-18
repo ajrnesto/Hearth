@@ -175,7 +175,7 @@ public class LoginActivity extends AppCompatActivity {
         checkDate();
 
         // check if user has family code
-        currentUserReference = hearthDB.getReference("user_"+currentUserID);
+        currentUserReference = hearthDB.user(currentUserID);
         currentUserReference.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -197,27 +197,27 @@ public class LoginActivity extends AppCompatActivity {
                         MyMethods.Cache.setString(getApplicationContext(), "photourl", "https://2.bp.blogspot.com/-ZwYKR5Zu28s/U6Qo2qAjsqI/AAAAAAAAhkM/HkbDZEJwvPs/s400/omocha_robot.png");
                     }
 
-                    hearthDB.getReference("user_"+currentUserID+"_gold").addListenerForSingleValueEvent(new ValueEventListener() {
+                    hearthDB.userGold(currentUserID).addListenerForSingleValueEvent(new ValueEventListener() {
                         @Override
                         public void onDataChange(@NonNull DataSnapshot snapshot) {
                             double gold = Double.valueOf(snapshot.getValue().toString());
                             //int gold = snapshot.child("gold").getValue(Integer.class);
                             MyMethods.Cache.setDouble(getApplicationContext(), "gold", gold);
 
-                            hearthDB.getReference("user_"+currentUserID+"_xp").addListenerForSingleValueEvent(new ValueEventListener() {
+                            hearthDB.userXp(currentUserID).addListenerForSingleValueEvent(new ValueEventListener() {
                                 @Override
                                 public void onDataChange(@NonNull DataSnapshot snapshot) {
                                     int xp = Integer.valueOf(snapshot.getValue().toString());
                                     MyMethods.Cache.setInt(getApplicationContext(), "xp", xp);
 
                                     String familycode = MyMethods.Cache.getString(getApplicationContext(), "familycode");
-                                    hearthDB.getReference("family_"+familycode+"_members").child("user_"+currentUserID).addListenerForSingleValueEvent(new ValueEventListener() {
+                                    hearthDB.familyMembers(familycode).child(currentUserID).addListenerForSingleValueEvent(new ValueEventListener() {
                                         @Override
                                         public void onDataChange(@NonNull DataSnapshot snapshot) {
                                             String role = snapshot.child("role").getValue().toString();
                                             MyMethods.Cache.setString(getApplicationContext(), "role", role);
 
-                                            hearthDB.getReference("family_"+familycode+"_orders").addListenerForSingleValueEvent(new ValueEventListener() {
+                                            hearthDB.familyOrders(familycode).addListenerForSingleValueEvent(new ValueEventListener() {
                                                 @SuppressLint("UnsafeOptInUsageError")
                                                 @Override
                                                 public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -252,7 +252,7 @@ public class LoginActivity extends AppCompatActivity {
                                                     MyMethods.Cache.setString(getApplicationContext(), "mission_banner_link", misisonbannerlink);
                                                     // end - roll for shop image banners
 
-                                                    hearthDB.getReference("family_"+familycode).addListenerForSingleValueEvent(new ValueEventListener() {
+                                                    hearthDB.family(familycode).addListenerForSingleValueEvent(new ValueEventListener() {
                                                         @Override
                                                         public void onDataChange(@NonNull DataSnapshot snapshot) {
                                                             String globalFamilyName = snapshot.child("familyname").getValue().toString();
@@ -304,7 +304,7 @@ public class LoginActivity extends AppCompatActivity {
                     MyMethods.Cache.setString(getApplicationContext(), "familyname", snapshot.child("familyname").getValue().toString());
                     MyMethods.Cache.setString(getApplicationContext(), "photourl", snapshot.child("photourl").getValue().toString());
 
-                    currentUserJoinRequestReference = hearthDB.getReference("user_"+currentUserID+"_joinrequest");
+                    currentUserJoinRequestReference = hearthDB.userJoinRequest(currentUserID);
                     currentUserJoinRequestReference.addListenerForSingleValueEvent(new ValueEventListener() {
                         @Override
                         public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -355,7 +355,7 @@ public class LoginActivity extends AppCompatActivity {
             // store current date
             MyMethods.Cache.setString(getApplicationContext(), currentUserID+"stored_date", currentDate);
             // reset and clear all finished missions
-            hearthDB.getReference("user_"+currentUserID+"_missions_completed").removeValue();
+            hearthDB.userMissionsCompleted(currentUserID).removeValue();
             //Toast.makeText(getApplicationContext(), "This is the first time you opened today", Toast.LENGTH_SHORT).show();
         }
     }

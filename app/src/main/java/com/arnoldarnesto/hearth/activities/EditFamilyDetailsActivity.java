@@ -155,13 +155,13 @@ public class EditFamilyDetailsActivity extends AppCompatActivity implements Prof
             selectedImage = MyMethods.Cache.getString(getApplicationContext(), "familyphotourl");
         }
 
-        familyRef = hearthDB.getReference("family_"+familyCode);
+        familyRef = hearthDB.family(familyCode);
         familyRef.child("familyname").setValue(familyName);
         MyMethods.Cache.setString(getApplicationContext(), "globalfamilyname", familyName);
         familyRef.child("photourl").setValue(selectedImage);
         MyMethods.Cache.setString(getApplicationContext(), "familyphotourl", selectedImage);
 
-        leaderboardRef = hearthDB.getReference("leaderboards/family_"+familyCode);
+        leaderboardRef = hearthDB.leaderboard(familyCode);
         leaderboardRef.child("familyname").setValue(familyName);
         leaderboardRef.child("photourl").setValue(selectedImage);
 

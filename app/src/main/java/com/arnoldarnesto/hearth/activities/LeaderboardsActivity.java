@@ -60,7 +60,7 @@ public class LeaderboardsActivity extends AppCompatActivity implements Leaderboa
         leaderboardAdapter = new LeaderboardAdapter(context, leaderboardArrayList, onLeaderboardListener);
         recyclerViewLeaderboards.setAdapter(leaderboardAdapter);
 
-        leaderboardReference = hearthDB.getReference("leaderboards");
+        leaderboardReference = hearthDB.leaderboards();
         leaderboardReference.orderByChild("score").addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {

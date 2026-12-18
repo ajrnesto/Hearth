@@ -131,7 +131,7 @@ public class ShopActivity extends AppCompatActivity implements ShopItemAdapter.O
             // start - add new item efab click listener
             efabAddItem.setOnClickListener(view -> {
                 // get temporary shop item reference and get firebase-generated uid
-                tempShopRef = hearthDB.getReference("family_"+familyCode+"_items_temp").push();
+                tempShopRef = hearthDB.familyItemsTemp(familyCode).push();
                 String itemUid = tempShopRef.getKey();
                 tempShopRef.child("uid").setValue(itemUid);
 
@@ -159,7 +159,7 @@ public class ShopActivity extends AppCompatActivity implements ShopItemAdapter.O
         adapterShop = new ShopItemAdapter(context, arrayShop, onShopItemListener);
         rvShop.setAdapter(adapterShop);
 
-        shopRef = hearthDB.getReference("family_"+familyCode+"_items");
+        shopRef = hearthDB.familyItems(familyCode);
         shopRef.addValueEventListener(new ValueEventListener() { // use retrieved familycode value to reference family shop items
             @SuppressLint("NotifyDataSetChanged")
             @Override
@@ -201,7 +201,7 @@ public class ShopActivity extends AppCompatActivity implements ShopItemAdapter.O
     }
 
     private void completedOrdersListener() {
-        completedOrderRef = hearthDB.getReference("user_"+currentUserID+"_completed_orders");
+        completedOrderRef = hearthDB.userCompletedOrders(currentUserID);
         completedOrderListener = completedOrderRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -215,7 +215,7 @@ public class ShopActivity extends AppCompatActivity implements ShopItemAdapter.O
 
                     // push notification
                     MyMethods.Notifications.orderCompleted(context, adminName, itemName, uid);
-                    // hearthDB.getReference("user_"+MyMethods.Cache.getString(context, "uid")+"_completed_orders").child(uid).removeValue();
+                    // hearthDB.userCompletedOrders(MyMethods.Cache.getString(context, "uid")).child(uid).removeValue();
                 }
             }
 
@@ -227,7 +227,7 @@ public class ShopActivity extends AppCompatActivity implements ShopItemAdapter.O
     }
 
     private void generateOrderBadge() {
-        hearthDB.getReference("family_"+familyCode+"_orders").addValueEventListener(new ValueEventListener() {
+        hearthDB.familyOrders(familyCode).addValueEventListener(new ValueEventListener() {
             @SuppressLint("UnsafeOptInUsageError")
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -316,13 +316,13 @@ public class ShopActivity extends AppCompatActivity implements ShopItemAdapter.O
             // if balance is sufficient, then subtract price from gold balance
             String strNewGoldBalance = MyMethods.DoubleMethods.formatDoubleToString(goldBalance-itemPrice);
             double newGoldBalance = Double.parseDouble(strNewGoldBalance);
-            hearthDB.getReference("user_"+MyMethods.Cache.getString(getApplicationContext(), "uid")+"_gold").setValue(newGoldBalance);
+            hearthDB.userGold(MyMethods.Cache.getString(getApplicationContext(), "uid")).setValue(newGoldBalance);
             MyMethods.Cache.setDouble(getApplicationContext(), "gold", newGoldBalance);
             updateGoldBalanceDisplay();
             Toast.makeText(getApplicationContext(), "Bought item for "+itemPrice+" gold coins", Toast.LENGTH_SHORT).show();
 
             // then send an order
-            orderRef = hearthDB.getReference("family_"+familyCode+"_orders").push();
+            orderRef = hearthDB.familyOrders(familyCode).push();
             // get order id
             String orderUid = orderRef.getKey();
             orderRef.child("uid").setValue(orderUid);
@@ -347,7 +347,7 @@ public class ShopActivity extends AppCompatActivity implements ShopItemAdapter.O
     }
 
     private void onKickedListener() {
-        hearthDB.getReference("user_"+currentUserID).child("familycode").addValueEventListener(new ValueEventListener() {
+        hearthDB.user(currentUserID).child("familycode").addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 if (!snapshot.exists()) {
@@ -381,7 +381,7 @@ public class ShopActivity extends AppCompatActivity implements ShopItemAdapter.O
     }
 
     private void chatListener() {
-        lastMessageRef = hearthDB.getReference("family_"+familyCode+"_chat_lastmessage");
+        lastMessageRef = hearthDB.familyLastMessage(familyCode);
         lastMessageListener = lastMessageRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -402,7 +402,7 @@ public class ShopActivity extends AppCompatActivity implements ShopItemAdapter.O
                     return;
                 }
 
-                hearthDB.getReference("user_"+authorUid).addListenerForSingleValueEvent(new ValueEventListener() {
+                hearthDB.user(authorUid).addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         String photoUrl = snapshot.child("photourl").getValue().toString();

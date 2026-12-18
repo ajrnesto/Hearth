@@ -77,7 +77,7 @@ public class OrdersActivity extends AppCompatActivity implements OrderAdapter.On
         recyclerViewOrderList.setAdapter(orderAdapter);
 
         // finally, display all orders
-        ordersReference = hearthDB.getReference("family_"+familycode+"_orders");
+        ordersReference = hearthDB.familyOrders(familycode);
 
         ordersListener = ordersReference.addValueEventListener(new ValueEventListener() { // use retrieved familycode value to reference orders
             @Override
@@ -116,7 +116,7 @@ public class OrdersActivity extends AppCompatActivity implements OrderAdapter.On
     public void onOrderClick(int position, int mode) {
         String orderUid = orderArrayList.get(position).uid;
 
-        orderRef = hearthDB.getReference("family_"+familycode+"_orders").child(orderUid);
+        orderRef = hearthDB.familyOrders(familycode).child(orderUid);
         orderRef.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -126,7 +126,7 @@ public class OrdersActivity extends AppCompatActivity implements OrderAdapter.On
                 // String imageLink = snapshot.child("imagelink").getValue().toString();
                 // long date = Long.parseLong(snapshot.child("date").getValue().toString());
 
-                completedOrderRef = hearthDB.getReference("user_"+buyerUid+"_completed_orders").push();
+                completedOrderRef = hearthDB.userCompletedOrders(buyerUid).push();
                 String completedOrderKey = completedOrderRef.getKey();
                 completedOrderRef.child("uid").setValue(completedOrderKey);
                 completedOrderRef.child("adminname").setValue(MyMethods.Cache.getString(getApplicationContext(), "firstname") + " " +MyMethods.Cache.getString(getApplicationContext(), "familyname"));
@@ -143,7 +143,7 @@ public class OrdersActivity extends AppCompatActivity implements OrderAdapter.On
     }
 
     private void notificationListener() {
-        completedOrderRef = hearthDB.getReference("user_"+currentUserUid+"_completed_orders");
+        completedOrderRef = hearthDB.userCompletedOrders(currentUserUid);
         completedOrderListener = completedOrderRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -157,7 +157,7 @@ public class OrdersActivity extends AppCompatActivity implements OrderAdapter.On
 
                     // push notification
                     MyMethods.Notifications.orderCompleted(context, adminName, itemName, uid);
-                    // hearthDB.getReference("user_"+MyMethods.Cache.getString(context, "uid")+"_completed_orders").child(uid).removeValue();
+                    // hearthDB.userCompletedOrders(MyMethods.Cache.getString(context, "uid")).child(uid).removeValue();
                 }
             }
 

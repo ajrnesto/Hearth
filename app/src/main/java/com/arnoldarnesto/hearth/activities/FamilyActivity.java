@@ -141,7 +141,7 @@ public class FamilyActivity extends AppCompatActivity implements FamilyMemberAda
     }
 
     private void completedOrdersListener() {
-        completedOrderRef = hearthDB.getReference("user_"+MyMethods.Cache.getString(context, "uid")+"_completed_orders");
+        completedOrderRef = hearthDB.userCompletedOrders(MyMethods.Cache.getString(context, "uid"));
         completedOrderListener = completedOrderRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -155,7 +155,7 @@ public class FamilyActivity extends AppCompatActivity implements FamilyMemberAda
 
                     // push notification
                     MyMethods.Notifications.orderCompleted(context, adminName, itemName, uid);
-                    // hearthDB.getReference("user_"+MyMethods.Cache.getString(context, "uid")+"_completed_orders").child(uid).removeValue();
+                    // hearthDB.userCompletedOrders(MyMethods.Cache.getString(context, "uid")).child(uid).removeValue();
                 }
             }
 
@@ -167,7 +167,7 @@ public class FamilyActivity extends AppCompatActivity implements FamilyMemberAda
     }
 
     private void chatButtonHandler() {
-        hearthDB.getReference("family_"+familyCode+"_members").addListenerForSingleValueEvent(new ValueEventListener() {
+        hearthDB.familyMembers(familyCode).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 long childrenCount = snapshot.getChildrenCount();
@@ -224,7 +224,7 @@ public class FamilyActivity extends AppCompatActivity implements FamilyMemberAda
     }
 
     private void roleChangedListener() {
-        roleRef = hearthDB.getReference("family_"+familyCode+"_members").child("user_"+currentUserID).child("role");
+        roleRef = hearthDB.familyMembers(familyCode).child(currentUserID).child("role");
         roleListener = roleRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -249,7 +249,7 @@ public class FamilyActivity extends AppCompatActivity implements FamilyMemberAda
     private void updateRvJoinRequests() {
         rvJoinRequests = findViewById(R.id.recyclerViewJoinRequests);
 
-        hearthDB.getReference("family_"+familyCode+"_joinrequests").addValueEventListener(new ValueEventListener() {
+        hearthDB.familyJoinRequests(familyCode).addValueEventListener(new ValueEventListener() {
             @SuppressLint("UnsafeOptInUsageError")
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -283,7 +283,7 @@ public class FamilyActivity extends AppCompatActivity implements FamilyMemberAda
                 joinRequestAdapter = new JoinRequestAdapter(context, arrayJoinRequests, onJoinRequestListener);
                 rvJoinRequests.setAdapter(joinRequestAdapter);
 
-                hearthDB.getReference("family_"+familyCode+"_joinrequests").addValueEventListener(new ValueEventListener() { // use retrieved familycode value to reference family shop items
+                hearthDB.familyJoinRequests(familyCode).addValueEventListener(new ValueEventListener() { // use retrieved familycode value to reference family shop items
                     @SuppressLint("NotifyDataSetChanged")
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -384,7 +384,7 @@ public class FamilyActivity extends AppCompatActivity implements FamilyMemberAda
         adapterFamilyMember = new FamilyMemberAdapter(context, arrayFamilyMember, onFamilyMemberListener);
         rvFamilyMember.setAdapter(adapterFamilyMember);
 
-        memberRef = hearthDB.getReference("family_"+familyCode+"_members");
+        memberRef = hearthDB.familyMembers(familyCode);
         memberListener = memberRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -401,7 +401,7 @@ public class FamilyActivity extends AppCompatActivity implements FamilyMemberAda
     }
 
     private void updateFamilyScore() {
-        familyScoreRef = hearthDB.getReference("leaderboards/family_"+familyCode+"/score");
+        familyScoreRef = hearthDB.leaderboard(familyCode).child("score");
         familyScoreRef.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -437,7 +437,7 @@ public class FamilyActivity extends AppCompatActivity implements FamilyMemberAda
         orderArrayList = new ArrayList<>();
 
         // now fill badge with the real-time number of orders
-        ordersReference = hearthDB.getReference("family_"+familyCode+"_orders");
+        ordersReference = hearthDB.familyOrders(familyCode);
         ordersListener = ordersReference.addValueEventListener(new ValueEventListener() {
             @SuppressLint("UnsafeOptInUsageError")
             @Override
@@ -490,17 +490,17 @@ public class FamilyActivity extends AppCompatActivity implements FamilyMemberAda
         String requesterPhotourl = arrayJoinRequests.get(position).getPhotourl();
 
         // update requester's family code
-        hearthDB.getReference("user_"+requesterUid).child("familycode").setValue(familyCode);
+        hearthDB.user(requesterUid).child("familycode").setValue(familyCode);
         // updatet family members list
-        newMemberRef = hearthDB.getReference("family_"+familyCode+"_members").child("user_"+requesterUid);
+        newMemberRef = hearthDB.familyMembers(familyCode).child(requesterUid);
         newMemberRef.child("uid").setValue(requesterUid);
         newMemberRef.child("fullname").setValue(requesterFullname);
         newMemberRef.child("photourl").setValue(requesterPhotourl);
         newMemberRef.child("role").setValue("Member");
 
         // remove the pending request
-        hearthDB.getReference("user_"+requesterUid+"_joinrequest").removeValue();
-        hearthDB.getReference("family_"+familyCode+"_joinrequests").child("user_"+requesterUid).removeValue();
+        hearthDB.userJoinRequest(requesterUid).removeValue();
+        hearthDB.familyJoinRequests(familyCode).child(requesterUid).removeValue();
 
         //updateRvJoinRequests();
         updateRvFamilyMembers();
@@ -510,14 +510,14 @@ public class FamilyActivity extends AppCompatActivity implements FamilyMemberAda
         String requesterUid = arrayJoinRequests.get(position).getUid();
 
         // remove the pending request
-        hearthDB.getReference("user_"+requesterUid+"_joinrequest").removeValue();
-        hearthDB.getReference("family_"+familyCode+"_joinrequests").child("user_"+requesterUid).removeValue();
+        hearthDB.userJoinRequest(requesterUid).removeValue();
+        hearthDB.familyJoinRequests(familyCode).child(requesterUid).removeValue();
 
         //updateRvJoinRequests();
     }
 
     private void onKickedListener() {
-        userFamilyCodeRef = hearthDB.getReference("user_"+currentUserID).child("familycode");
+        userFamilyCodeRef = hearthDB.user(currentUserID).child("familycode");
         userFamilyCodeListener = userFamilyCodeRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -552,7 +552,7 @@ public class FamilyActivity extends AppCompatActivity implements FamilyMemberAda
     }
 
     private void chatListener() {
-        lastMessageRef = hearthDB.getReference("family_"+familyCode+"_chat_lastmessage");
+        lastMessageRef = hearthDB.familyLastMessage(familyCode);
         lastMessageListener = lastMessageRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -573,7 +573,7 @@ public class FamilyActivity extends AppCompatActivity implements FamilyMemberAda
                     return;
                 }
 
-                hearthDB.getReference("user_"+authorUid).addListenerForSingleValueEvent(new ValueEventListener() {
+                hearthDB.user(authorUid).addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         String photoUrl = snapshot.child("photourl").getValue().toString();

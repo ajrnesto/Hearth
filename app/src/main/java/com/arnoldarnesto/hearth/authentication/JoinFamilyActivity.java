@@ -66,20 +66,20 @@ public class JoinFamilyActivity extends AppCompatActivity {
         }
 
         // else, proceed to check if the entered family code exists
-        currentFamilyRef = hearthDB.getReference("family_"+code);
+        currentFamilyRef = hearthDB.family(code);
         currentFamilyRef.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 boolean codeExists = snapshot.exists();
                 if (codeExists){
                     sendJoinRequest(code);
-                    /*currentFamilyMembersRef = hearthDB.getReference("family_"+code+"_members/user_"+currentUserUID);
+                    /*currentFamilyMembersRef = hearthDB.familyMembers(code).child(currentUserUID);
                     currentFamilyMembersRef.child("role").setValue("Member");
                     currentFamilyMembersRef.child("uid").setValue(currentUserUID);
                     currentFamilyMembersRef.child("photourl").setValue("https://2.bp.blogspot.com/-ZwYKR5Zu28s/U6Qo2qAjsqI/AAAAAAAAhkM/HkbDZEJwvPs/s400/omocha_robot.png");
 
                     // get current user reference
-                    currentUserRef = hearthDB.getReference("user_"+currentUserUID);
+                    currentUserRef = hearthDB.user(currentUserUID);
                     // set user's familycode
                     currentUserRef.child("familycode").setValue(code);
                     currentUserRef.addListenerForSingleValueEvent(new ValueEventListener() {
@@ -107,9 +107,9 @@ public class JoinFamilyActivity extends AppCompatActivity {
             }
 
             private void sendJoinRequest(String familyCode) {
-                hearthDB.getReference("user_"+currentUserUID+"_joinrequest").setValue(familyCode);
+                hearthDB.userJoinRequest(currentUserUID).setValue(familyCode);
 
-                currentUserRef = hearthDB.getReference("user_"+currentUserUID);
+                currentUserRef = hearthDB.user(currentUserUID);
                 currentUserRef.addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -118,7 +118,7 @@ public class JoinFamilyActivity extends AppCompatActivity {
                         String familyname = snapshot.child("familyname").getValue().toString();
                         String fullname = firstname + " " + familyname;
 
-                        familyJoinRequestRef = hearthDB.getReference("family_"+familyCode+"_joinrequests").child("user_"+currentUserUID);
+                        familyJoinRequestRef = hearthDB.familyJoinRequests(familyCode).child(currentUserUID);
                         familyJoinRequestRef.child("fullname").setValue(fullname);
                         familyJoinRequestRef.child("photourl").setValue(photourl);
                         familyJoinRequestRef.child("uid").setValue(currentUserUID);

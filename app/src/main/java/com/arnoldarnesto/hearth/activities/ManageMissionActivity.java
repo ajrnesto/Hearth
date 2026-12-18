@@ -207,7 +207,7 @@ public class ManageMissionActivity extends AppCompatActivity {
 
                 MyMethods.Alarms.schedule(this, missionAlarm, pendingIntent);
 
-                hearthDB.getReference("user_"+currentUserID+"_alarms").child(String.valueOf(missionAlarm)).setValue(missionAlarm);
+                hearthDB.userAlarms(currentUserID).child(String.valueOf(missionAlarm)).setValue(missionAlarm);
             }
         }
     }
@@ -302,7 +302,7 @@ public class ManageMissionActivity extends AppCompatActivity {
         String familycode = MyMethods.Cache.getString(getApplicationContext(), "familycode");
 
         // get new mission referencec
-        newMissionReference = hearthDB.getReference("family_"+familycode+"_missions").child(missionUid);
+        newMissionReference = hearthDB.familyMissions(familycode).child(missionUid);
 
         // insert values using retrieved family code
         newMissionReference.child("uid").setValue(missionUid);
@@ -327,7 +327,7 @@ public class ManageMissionActivity extends AppCompatActivity {
         String familycode = MyMethods.Cache.getString(getApplicationContext(), "familycode");
 
         // update mission
-        missionReference = hearthDB.getReference("family_"+familycode+"_missions").child(missionUid);
+        missionReference = hearthDB.familyMissions(familycode).child(missionUid);
         missionReference.child("title").setValue(missionTitle);
         missionReference.child("description").setValue(missionDescription);
         missionReference.child("reward").setValue(roundedToHudredths);
@@ -345,7 +345,7 @@ public class ManageMissionActivity extends AppCompatActivity {
         String familycode = MyMethods.Cache.getString(getApplicationContext(), "familycode");
 
         // add new mission
-        missionReference = hearthDB.getReference("family_"+familycode+"_missions").child(missionUid);
+        missionReference = hearthDB.familyMissions(familycode).child(missionUid);
         missionReference.removeValue();
         Toast.makeText(getApplicationContext(), "Successfully deleted mission", Toast.LENGTH_SHORT).show();
 
@@ -357,7 +357,7 @@ public class ManageMissionActivity extends AppCompatActivity {
         String familycode = MyMethods.Cache.getString(getApplicationContext(), "familycode");
 
         // add new mission
-        hearthDB.getReference("family_"+familycode+"_missions_temp").child(mission_uid).removeValue();
+        hearthDB.familyMissionsTemp(familycode).child(mission_uid).removeValue();
         finish();
     }
 
