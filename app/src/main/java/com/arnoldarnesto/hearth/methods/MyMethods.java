@@ -37,6 +37,21 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 public class MyMethods {
+    public static class Alarms {
+        public static void schedule(Context context, long triggerAtMillis, PendingIntent pendingIntent) {
+            AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+
+            // on Android 12+ the user can revoke exact alarms, and setExact would then throw a SecurityException
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()) {
+                alarmManager.setExact(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent);
+            }
+            else {
+                // may go off a little late
+                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent);
+            }
+        }
+    }
+
     public static class Notifications {
         public static void orders(Context context, String orderUid, String orderBuyer, String orderItem, long orderTimestamp) {
             // create order notification channel
@@ -54,7 +69,6 @@ public class MyMethods {
             // check if order has already been notified to the current user
             boolean hasBeenNotified = MyMethods.Cache.getBoolean(context, "order_"+orderUid+"_hasBeenNotified");
             if (!hasBeenNotified) {
-                AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
                 Intent intent = new Intent(context, OrderNotifications.class);
                 Bundle bundle = new Bundle();
                 bundle.putString("order_buyername", orderBuyer);
@@ -62,7 +76,7 @@ public class MyMethods {
                 intent.putExtras(bundle);
 
                 PendingIntent pendingIntent = PendingIntent.getBroadcast(context, (int) orderTimestamp, intent, PendingIntent.FLAG_IMMUTABLE);
-                alarmManager.setExact(AlarmManager.RTC_WAKEUP, 0, pendingIntent);
+                Alarms.schedule(context, 0, pendingIntent);
 
                 // set order hasBeenNotified to true
                 MyMethods.Cache.setBoolean(context, "order_"+orderUid+"_hasBeenNotified", true);
@@ -88,8 +102,6 @@ public class MyMethods {
                 return;
             }
 
-            AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-
             Intent intent = new Intent(context, ChatNotifications.class);
             //Bundle bundle = new Bundle();
             intent.putExtra("chat_author", fullName);
@@ -99,7 +111,7 @@ public class MyMethods {
             //intent.putExtras(bundle);
 
             PendingIntent pendingIntent = PendingIntent.getBroadcast(context, (int) timestamp, intent, PendingIntent.FLAG_IMMUTABLE);
-            alarmManager.setExact(AlarmManager.RTC_WAKEUP, 0, pendingIntent);
+            Alarms.schedule(context, 0, pendingIntent);
 
             // set last chat notified to current chat
             MyMethods.Cache.setLong(context, "last_chat_notified", timestamp);
@@ -118,8 +130,6 @@ public class MyMethods {
                 notificationManager.createNotificationChannel(notificationChannel);
             }
 
-            AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-
             Intent intent = new Intent(context, OrderCompletedNotifications.class);
             //Bundle bundle = new Bundle();
             intent.putExtra("order_adminname", adminName);
@@ -128,7 +138,7 @@ public class MyMethods {
             //intent.putExtras(bundle);
 
             PendingIntent pendingIntent = PendingIntent.getBroadcast(context, (int) System.currentTimeMillis(), intent, PendingIntent.FLAG_IMMUTABLE);
-            alarmManager.setExact(AlarmManager.RTC_WAKEUP, 0, pendingIntent);
+            Alarms.schedule(context, 0, pendingIntent);
         }
 
         public static void membership(Context context, int responseCode, String familyName) {
@@ -144,14 +154,12 @@ public class MyMethods {
                 notificationManager.createNotificationChannel(notificationChannel);
             }
 
-            AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-
             Intent intent = new Intent(context, MembershipNotification.class);
             intent.putExtra("response_code", responseCode);
             intent.putExtra("family_name", familyName);
 
             PendingIntent pendingIntent = PendingIntent.getBroadcast(context, (int) System.currentTimeMillis(), intent, PendingIntent.FLAG_IMMUTABLE);
-            alarmManager.setExact(AlarmManager.RTC_WAKEUP, 0, pendingIntent);
+            Alarms.schedule(context, 0, pendingIntent);
         }
     }
 

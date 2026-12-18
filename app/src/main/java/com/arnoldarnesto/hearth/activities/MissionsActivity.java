@@ -6,7 +6,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import android.annotation.SuppressLint;
-import android.app.AlarmManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -77,7 +76,6 @@ public class MissionsActivity extends AppCompatActivity implements MissionAdapte
 
     MaterialCheckBox checkboxCompletedMissions;
 
-    private AlarmManager alarmManager;
     private PendingIntent pendingIntent;
 
     @Override
@@ -453,7 +451,6 @@ public class MissionsActivity extends AppCompatActivity implements MissionAdapte
     }
 
     private void setAlarm(String missionTitle, String missionDescription, double missionReward, String missionUid, long missionAlarm, String missionImagelink) {
-        alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
         Intent intent = new Intent(this, MissionAlarmReceiver.class);
 
         intent.putExtra("mission_title", missionTitle);
@@ -464,8 +461,7 @@ public class MissionsActivity extends AppCompatActivity implements MissionAdapte
 
         pendingIntent = PendingIntent.getBroadcast(this, (int) missionAlarm, intent, PendingIntent.FLAG_IMMUTABLE);
 
-        alarmManager.setExact(AlarmManager.RTC_WAKEUP, missionAlarm, pendingIntent);
-        // alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, missionAlarm, AlarmManager.INTERVAL_DAY, pendingIntent);
+        MyMethods.Alarms.schedule(this, missionAlarm, pendingIntent);
     }
 
     private void onKickedListener() {

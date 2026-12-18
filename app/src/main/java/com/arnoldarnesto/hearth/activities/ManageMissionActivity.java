@@ -2,7 +2,6 @@ package com.arnoldarnesto.hearth.activities;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import android.app.AlarmManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -45,7 +44,6 @@ public class ManageMissionActivity extends AppCompatActivity {
     MaterialTimePicker materialTimePicker;
 
     private Calendar calendar;
-    private AlarmManager alarmManager;
     private PendingIntent pendingIntent;
 
     long missionAlarm = Long.MAX_VALUE;
@@ -193,7 +191,6 @@ public class ManageMissionActivity extends AppCompatActivity {
     private void setAlarm() {
         if (!materialButtonTimePicker.getText().toString().trim().equals("Add alarm time (Optional)")){
             if (missionAlarm !=Long.MAX_VALUE){
-                alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
                 Intent intent = new Intent(this, MissionAlarmReceiver.class);
 
                 String missionUid = getIntent().getExtras().getString("mission_uid");
@@ -208,8 +205,7 @@ public class ManageMissionActivity extends AppCompatActivity {
                 }
                 pendingIntent = PendingIntent.getBroadcast(this, (int) missionAlarm, intent, PendingIntent.FLAG_IMMUTABLE);
 
-                alarmManager.setExact(AlarmManager.RTC_WAKEUP, missionAlarm, pendingIntent);
-                // alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, missionAlarm, AlarmManager.INTERVAL_DAY, pendingIntent);
+                MyMethods.Alarms.schedule(this, missionAlarm, pendingIntent);
 
                 hearthDB.getReference("user_"+currentUserID+"_alarms").child(String.valueOf(missionAlarm)).setValue(missionAlarm);
             }
