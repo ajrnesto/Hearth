@@ -74,11 +74,16 @@ public class FamilyMemberAdapter extends RecyclerView.Adapter<FamilyMemberAdapte
         holder.fullname.setText(fullname);
         MyMethods.Generate.image(photourl, holder.photo);
 
+        // rows are reused, so collapse any admin buttons left open for the previous member
+        holder.btnArrow.setIconResource(R.drawable.ic_arrow_down);
+        holder.btnKick.setVisibility(View.GONE);
+        holder.btnAdminToggle.setVisibility(View.GONE);
 
         String currentUserRole = MyMethods.Cache.getString(context, "role");
         if (currentUserRole.equals("Admin")){
             if (role.equals("Admin")){
                 holder.role.setText("("+role+")");
+                holder.role.setVisibility(View.VISIBLE);
                 holder.btnArrow.setVisibility(View.VISIBLE);
                 holder.btnAdminToggle.setText("Remove admin");
                 holder.btnAdminToggle.setIconResource(R.drawable.outline_remove_moderator_24);
