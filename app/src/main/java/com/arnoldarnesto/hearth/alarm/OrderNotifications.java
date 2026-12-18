@@ -24,7 +24,7 @@ public class OrderNotifications extends android.content.BroadcastReceiver{
         Intent i = new Intent(context, OrdersActivity.class);
         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
 
-        PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, i, PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         if (orderBuyerName.equals(MyMethods.Cache.getString(context, "firstname") + " " + MyMethods.Cache.getString(context, "familyname"))) {
             return;

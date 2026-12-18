@@ -58,7 +58,7 @@ public class MyMethods {
                 bundle.putString("order_item", orderItem);
                 intent.putExtras(bundle);
 
-                PendingIntent pendingIntent = PendingIntent.getBroadcast(context, (int) orderTimestamp, intent, 0);
+                PendingIntent pendingIntent = PendingIntent.getBroadcast(context, (int) orderTimestamp, intent, PendingIntent.FLAG_IMMUTABLE);
                 alarmManager.setExact(AlarmManager.RTC_WAKEUP, 0, pendingIntent);
 
                 // set order hasBeenNotified to true
@@ -95,7 +95,7 @@ public class MyMethods {
             intent.putExtra("chat_timestamp", timestamp);
             //intent.putExtras(bundle);
 
-            PendingIntent pendingIntent = PendingIntent.getBroadcast(context, (int) timestamp, intent, 0);
+            PendingIntent pendingIntent = PendingIntent.getBroadcast(context, (int) timestamp, intent, PendingIntent.FLAG_IMMUTABLE);
             alarmManager.setExact(AlarmManager.RTC_WAKEUP, 0, pendingIntent);
 
             // set last chat notified to current chat
@@ -124,7 +124,7 @@ public class MyMethods {
             intent.putExtra("order_uid", uid);
             //intent.putExtras(bundle);
 
-            PendingIntent pendingIntent = PendingIntent.getBroadcast(context, (int) System.currentTimeMillis(), intent, 0);
+            PendingIntent pendingIntent = PendingIntent.getBroadcast(context, (int) System.currentTimeMillis(), intent, PendingIntent.FLAG_IMMUTABLE);
             alarmManager.setExact(AlarmManager.RTC_WAKEUP, 0, pendingIntent);
         }
 
@@ -147,7 +147,7 @@ public class MyMethods {
             intent.putExtra("response_code", responseCode);
             intent.putExtra("family_name", familyName);
 
-            PendingIntent pendingIntent = PendingIntent.getBroadcast(context, (int) System.currentTimeMillis(), intent, 0);
+            PendingIntent pendingIntent = PendingIntent.getBroadcast(context, (int) System.currentTimeMillis(), intent, PendingIntent.FLAG_IMMUTABLE);
             alarmManager.setExact(AlarmManager.RTC_WAKEUP, 0, pendingIntent);
         }
     }

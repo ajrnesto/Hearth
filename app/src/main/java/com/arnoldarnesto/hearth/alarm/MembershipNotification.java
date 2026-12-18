@@ -24,7 +24,7 @@ public class MembershipNotification extends android.content.BroadcastReceiver{
 
         Intent i = new Intent(context, LoginActivity.class);
         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, i, PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         // check response code ( 0 = join request denied, 1 = join request accepted, 2 = kicked from family)
         NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(context, "hearth_order_notifications")

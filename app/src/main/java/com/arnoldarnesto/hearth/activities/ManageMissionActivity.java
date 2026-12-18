@@ -206,7 +206,7 @@ public class ManageMissionActivity extends AppCompatActivity {
                 if (has_image == 1){
                     intent.putExtra("mission_imagelink", MyMethods.Cache.getString(getApplicationContext(), missionUid+"image_link"));
                 }
-                pendingIntent = PendingIntent.getBroadcast(this, (int) missionAlarm, intent, 0);
+                pendingIntent = PendingIntent.getBroadcast(this, (int) missionAlarm, intent, PendingIntent.FLAG_IMMUTABLE);
 
                 alarmManager.setExact(AlarmManager.RTC_WAKEUP, missionAlarm, pendingIntent);
                 // alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, missionAlarm, AlarmManager.INTERVAL_DAY, pendingIntent);

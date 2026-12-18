@@ -462,7 +462,7 @@ public class MissionsActivity extends AppCompatActivity implements MissionAdapte
         intent.putExtra("mission_uid", missionUid);
         intent.putExtra("mission_imagelink", missionImagelink);
 
-        pendingIntent = PendingIntent.getBroadcast(this, (int) missionAlarm, intent, 0);
+        pendingIntent = PendingIntent.getBroadcast(this, (int) missionAlarm, intent, PendingIntent.FLAG_IMMUTABLE);
 
         alarmManager.setExact(AlarmManager.RTC_WAKEUP, missionAlarm, pendingIntent);
         // alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, missionAlarm, AlarmManager.INTERVAL_DAY, pendingIntent);

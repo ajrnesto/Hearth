@@ -43,7 +43,7 @@ public class MissionAlarmReceiver extends android.content.BroadcastReceiver {
         i.putExtra("mission_imagelink", missionImagelink);
         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
 
-        PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, i, PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         
         NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(context, "hearth_notifications")
                 .setSmallIcon(R.drawable.ic_baseline_alarm_24)
