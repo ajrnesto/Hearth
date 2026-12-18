@@ -31,6 +31,12 @@ Button = nexademo_bold
     <string name="signup_back_to_log_in">Back to login</string>
     // end of sign up page
 
+    // start of complete profile page
+    <string name="profile_complete_your_profile">Complete your profile</string>
+    <string name="profile_explanation">Your account does not have a Hearth profile yet. Enter your name to continue.</string>
+    <string name="profile_continue">Continue</string>
+    // end of complete profile page
+
     // start of create family or join page
     <string name="createjoin_create_family">Create Family</string>
     <string name="createjoin_join_with_code">Join with Code</string>

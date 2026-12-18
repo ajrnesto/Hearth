@@ -30,6 +30,7 @@ import com.arnoldarnesto.hearth.methods.HearthDB;
 import com.google.firebase.database.ValueEventListener;
 import com.arnoldarnesto.hearth.activities.MissionsActivity;
 import com.arnoldarnesto.hearth.methods.MyMethods;
+import com.arnoldarnesto.hearth.methods.UserProfile;
 import com.arnoldarnesto.hearth.R;
 
 import java.text.SimpleDateFormat;
@@ -179,6 +180,12 @@ public class LoginActivity extends AppCompatActivity {
         currentUserReference.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (!UserProfile.exists(snapshot)) {
+                    // login continues in onStart once the profile is saved
+                    startActivity(new Intent(LoginActivity.this, CompleteProfileActivity.class));
+                    return;
+                }
+
                 boolean familyCodeExists = snapshot.child("familycode").exists();
                 // if family code exists
                 if (familyCodeExists){

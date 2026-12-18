@@ -20,9 +20,8 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.database.DatabaseReference;
-import com.arnoldarnesto.hearth.methods.HearthDB;
 import com.arnoldarnesto.hearth.methods.MyMethods;
+import com.arnoldarnesto.hearth.methods.UserProfile;
 import com.arnoldarnesto.hearth.R;
 
 import java.util.Objects;
@@ -31,8 +30,6 @@ public class SignUpActivity extends AppCompatActivity {
 
     // Start of variable initialization
     private final FirebaseAuth firebaseAuth = FirebaseAuth.getInstance();
-    private HearthDB hearthDB = HearthDB.getInstance();
-    DatabaseReference newUserReference;
 
     private ImageView imageViewSignup;
     private TextView textViewTheFlameTheBrings2, textViewFamilyTogether2;
@@ -69,7 +66,7 @@ public class SignUpActivity extends AppCompatActivity {
             String email = textInputEditTextEmailAddress.getText().toString().trim(),
                     password = textInputEditTextPassword.getText().toString().trim();
 
-            if ( TextUtils.isEmpty(textInputEditTextFirstName.getText().toString().trim()) || TextUtils.isEmpty(email) || TextUtils.isEmpty(password)){
+            if ( TextUtils.isEmpty(textInputEditTextFirstName.getText().toString().trim()) || TextUtils.isEmpty(textInputEditTextFamilyName.getText().toString().trim()) || TextUtils.isEmpty(email) || TextUtils.isEmpty(password)){
                 MyMethods.Generate.warningDialog(this, "Signing up Failed", "Please fill out all fields");
             }
             else if (password.length() < 6){
@@ -142,22 +139,8 @@ public class SignUpActivity extends AppCompatActivity {
             @Override
             public void onComplete(@NonNull Task<AuthResult> task) {
                 if (task.isSuccessful()){
-                    // Start - Retrieve EditText Values, also add text formatting for the names (capitalize each first letter)
-                    String firstname = textInputEditTextFirstName.getText().toString().trim();
-                    String[] firstnameArray = firstname.split(" ");
-                    StringBuilder firstnameStringBuilder = new StringBuilder();
-                    for (String s : firstnameArray) {
-                        String cap = s.substring(0, 1).toUpperCase() + s.substring(1);
-                        firstnameStringBuilder.append(cap + " ");
-                    }
-                    String familyname = textInputEditTextFamilyName.getText().toString().trim();
-                    String[] familynameArray = familyname.split(" ");
-                    StringBuilder familynameStringBuilder = new StringBuilder();
-                    for (String s : familynameArray) {
-                        String cap = s.substring(0, 1).toUpperCase() + s.substring(1);
-                        familynameStringBuilder.append(cap + " ");
-                    }
-                    // End - Retrieve EditText Values, also add text formatting for the names (capitalize each first letter)
+                    String firstname = textInputEditTextFirstName.getText().toString();
+                    String familyname = textInputEditTextFamilyName.getText().toString();
 
                     // sign in user
                     firebaseAuth.signInWithEmailAndPassword(email, password).addOnSuccessListener(new OnSuccessListener<AuthResult>() {
@@ -167,13 +150,7 @@ public class SignUpActivity extends AppCompatActivity {
                             String currentUserID = Objects.requireNonNull(firebaseAuth.getCurrentUser()).getUid();
 
                             // build new user
-                            newUserReference = hearthDB.user(currentUserID);
-                            newUserReference.child("uid").setValue(currentUserID);
-                            newUserReference.child("firstname").setValue(firstnameStringBuilder.toString().trim());
-                            newUserReference.child("familyname").setValue(familynameStringBuilder.toString().trim());
-                            newUserReference.child("photourl").setValue("https://2.bp.blogspot.com/-ZwYKR5Zu28s/U6Qo2qAjsqI/AAAAAAAAhkM/HkbDZEJwvPs/s400/omocha_robot.png");
-                            hearthDB.userGold(currentUserID).setValue(0);
-                            hearthDB.userXp(currentUserID).setValue(0);
+                            UserProfile.create(currentUserID, firstname, familyname);
 
                             // proceed to create or join family page
                             startActivity(new Intent(new Intent(SignUpActivity.this, CreateOrJoinActivity.class)));
@@ -182,7 +159,7 @@ public class SignUpActivity extends AppCompatActivity {
                     });
                 }
                 else{
-                    MyMethods.Generate.warningDialog(SignUpActivity.this, "Sign up failed", "The email address is already taken");
+                    MyMethods.Generate.warningDialog(SignUpActivity.this, "Sign up failed", "The email address is already taken. If it is yours, go back and log in with it instead.");
                     dismissLoading();
                 }
             }
