@@ -126,11 +126,11 @@ public class OrdersActivity extends AppCompatActivity implements OrderAdapter.On
                 // String imageLink = snapshot.child("imagelink").getValue().toString();
                 // long date = Long.parseLong(snapshot.child("date").getValue().toString());
 
-                completedOrderRef = hearthDB.userCompletedOrders(buyerUid).push();
-                String completedOrderKey = completedOrderRef.getKey();
-                completedOrderRef.child("uid").setValue(completedOrderKey);
-                completedOrderRef.child("adminname").setValue(MyMethods.Cache.getString(getApplicationContext(), "firstname") + " " +MyMethods.Cache.getString(getApplicationContext(), "familyname"));
-                completedOrderRef.child("itemname").setValue(itemName);
+                String adminName = MyMethods.Cache.getString(getApplicationContext(), "firstname") + " " +MyMethods.Cache.getString(getApplicationContext(), "familyname");
+
+                // save the notice in one go, so that the buyer never receives half of it
+                DatabaseReference buyerNoticeRef = hearthDB.userCompletedOrders(buyerUid).push();
+                buyerNoticeRef.setValue(new CompletedMission(adminName, itemName, buyerNoticeRef.getKey()));
 
                 orderRef.removeValue();
             }
