@@ -5,7 +5,7 @@ import com.google.firebase.database.FirebaseDatabase;
 
 /**
  * Single source of truth for database paths: {type}/{family code or user uid}/...
- * Keep in sync with database.rules.json.
+ * Keep in sync with database.rules.json in the firebase-shared repo.
  */
 public final class HearthDB {
 
