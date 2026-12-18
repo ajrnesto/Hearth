@@ -277,7 +277,6 @@ public class FamilyActivity extends AppCompatActivity implements FamilyMemberAda
             }
 
             private void displayJoinRequests() {
-                rvJoinRequests.setHasFixedSize(true);
                 rvJoinRequests.setLayoutManager(new LinearLayoutManager(context));
 
                 arrayJoinRequests = new ArrayList<>();
@@ -379,7 +378,6 @@ public class FamilyActivity extends AppCompatActivity implements FamilyMemberAda
 
     private void updateRvFamilyMembers() {
         rvFamilyMember = findViewById(R.id.recyclerViewFamilyMembersList);
-        rvFamilyMember.setHasFixedSize(true);
         rvFamilyMember.setLayoutManager(new LinearLayoutManager(context));
 
         arrayFamilyMember = new ArrayList<>();
