@@ -200,7 +200,6 @@ public class ManageShopActivity extends AppCompatActivity {
         familyCode = MyMethods.Cache.getString(getApplicationContext(), "familycode");
 
         // get family shop reference
-        Toast.makeText(getApplicationContext(), itemUid, Toast.LENGTH_SHORT).show();
         itemReference = hearthDB.getReference("family_"+familyCode+"_items").child(itemUid);
         // insert values using retrieved family code
         itemReference.child("name").setValue(itemName);
